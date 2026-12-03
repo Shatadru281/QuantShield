@@ -1,0 +1,106 @@
+from math import ceil, floor, isfinite, log1p
+from quantshield.analytics.features import Features
+from quantshield.analytics.toxicity import StatisticalToxicity, Toxicity
+from quantshield.core.config import StrategyConfig
+from quantshield.core.models import PortfolioView, Quote, Side, Snapshot
+
+
+class FixedSpread:
+    def __init__(self, config: StrategyConfig, lot: int = 1):
+        self.config, self.lot = config, lot
+
+    def decide(self, market: Snapshot, portfolio: PortfolioView, features=None) -> tuple[Quote, ...]:
+        if market.mid is None or portfolio.killed:
+            return ()
+        half = self.config.half_spread
+        return (Quote(Side.BUY, max(1, floor(market.mid - half)), self.config.quantity),
+                Quote(Side.SELL, ceil(market.mid + half), self.config.quantity))
+
+    def refresh(self, features=None) -> int:
+        return self.config.refresh_ms
+
+
+def avellaneda_stoikov(mid: float, inventory: int, gamma: float, sigma: float,
+                      tau: float, k: float) -> tuple[float, float]:
+    """Ticks, shares, seconds: sigma in ticks/sqrt(second); gamma and k in 1/tick.
+
+    Share counts are dimensionless units of the instrument; gamma's inventory
+    normalization is calibrated to those units. This is the supplied approximation.
+    """
+    if not all(isfinite(x) for x in (mid, inventory, gamma, sigma, tau, k)):
+        raise ValueError("nonfinite model input")
+    if gamma <= 0 or k <= 0 or sigma < 0 or tau < 0:
+        raise ValueError("invalid model domain")
+    risk = gamma * sigma * sigma * tau
+    # log1p is accurate for small gamma/k; zero-limit avoids division underflow.
+    ratio = gamma / k
+    liquidity = 2 / k if ratio < 1e-8 else 2 * log1p(ratio) / gamma
+    reservation, spread = mid - inventory * risk, risk + liquidity
+    if not isfinite(reservation) or not isfinite(spread):
+        raise ValueError("model overflow")
+    return reservation, spread
+
+
+class AvellanedaStoikov(FixedSpread):
+    def decide(self, market: Snapshot, portfolio: PortfolioView, features: Features | None = None) -> tuple[Quote, ...]:
+        if market.mid is None or portfolio.killed or features is None or not features.valid:
+            return ()
+        q = portfolio.inventory if self.config.inventory_management else 0
+        sigma = features.sigma if self.config.volatility_adaptation else 1.0
+        tau = self.config.horizon_s  # rolling control horizon, not terminal liquidation
+        try:
+            reservation, spread = avellaneda_stoikov(market.mid, q, self.config.gamma, sigma, tau, self.config.k)
+        except (ValueError, OverflowError):
+            return ()
+        spread = max(self.config.min_spread, min(self.config.max_spread, spread))
+        reservation = max(market.mid - self.config.max_spread, min(market.mid + self.config.max_spread, reservation))
+        return self._quotes(market, reservation, spread, Toxicity(0, 0), features)
+
+    def _quotes(self, market: Snapshot, reservation: float, spread: float,
+                toxicity: Toxicity, features: Features) -> tuple[Quote, ...]:
+        result = []
+        for side, score in ((Side.BUY, toxicity.bid), (Side.SELL, toxicity.ask)):
+            if score >= self.config.suspend_score:
+                continue
+            size = self.config.quantity
+            if isinstance(self, Adaptive) and self.config.dynamic_size:
+                inventory_penalty = max(0, int(side) * features.inventory_utilization)
+                size = max(self.lot, int(size * (1 - 0.7 * score) / (1 + features.sigma / 10) * (1 - 0.7 * inventory_penalty)) // self.lot * self.lot)
+            distance = spread / 2 * (1 + score)
+            value = reservation - int(side) * distance
+            price = floor(value) if side == Side.BUY else ceil(value)
+            # Passive pricing; matching engine remains authoritative if the book moves.
+            price = min(price, market.asks[0][0] - 1) if side == Side.BUY else max(price, market.bids[0][0] + 1)
+            result.append(Quote(side, max(1, price), size))
+        return tuple(result)
+
+
+class Adaptive(AvellanedaStoikov):
+    def __init__(self, config: StrategyConfig, lot: int = 1):
+        super().__init__(config, lot)
+        self.detector = StatisticalToxicity()
+        self.last_toxicity = Toxicity(0, 0)
+
+    def decide(self, market: Snapshot, portfolio: PortfolioView, features: Features | None = None) -> tuple[Quote, ...]:
+        if market.mid is None or portfolio.killed or features is None or not features.valid:
+            self.last_toxicity = Toxicity(1, 1)
+            return ()
+        self.last_toxicity = self.detector.score(features) if self.config.toxicity else Toxicity(0, 0)
+        gamma = self.config.gamma * min(4, 1 + max(self.last_toxicity.bid, self.last_toxicity.ask) * 2)
+        sigma = features.sigma if self.config.volatility_adaptation else 1.0
+        q = portfolio.inventory if self.config.inventory_management else 0
+        try:
+            reservation, spread = avellaneda_stoikov(market.mid, q, gamma, sigma, self.config.horizon_s, self.config.k)
+        except (ValueError, OverflowError):
+            return ()
+        spread = max(self.config.min_spread, min(self.config.max_spread, spread))
+        reservation = max(market.mid - self.config.max_spread, min(market.mid + self.config.max_spread, reservation))
+        return self._quotes(market, reservation, spread, self.last_toxicity, features)
+
+    def refresh(self, features: Features | None = None) -> int:
+        severity = max(self.last_toxicity.bid, self.last_toxicity.ask)
+        return max(50, round(self.config.refresh_ms / (1 + 2 * severity)))
+
+
+def make_strategy(name: str, config: StrategyConfig, lot: int = 1) -> FixedSpread:
+    return {"fixed": FixedSpread, "as": AvellanedaStoikov, "adaptive": Adaptive}[name](config, lot)

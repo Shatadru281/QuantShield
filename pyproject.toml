@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools==80.9.0", "wheel==0.45.1"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "quantshield"
+version = "1.0.0"
+description = "Deterministic adversarial market-making research simulator"
+requires-python = ">=3.11,<3.12"
+dependencies = ["numpy==2.2.6", "scipy==1.15.3", "PyYAML==6.0.2"]
+
+[project.optional-dependencies]
+dashboard = ["pandas==2.2.3", "plotly==6.0.1", "streamlit==1.45.1"]
+test = ["pytest==8.3.5", "hypothesis==6.131.9", "psutil==7.0.0"]
+
+[project.scripts]
+quantshield = "quantshield.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-ra"
+

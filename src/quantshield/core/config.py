@@ -1,0 +1,99 @@
+from dataclasses import asdict, dataclass, field
+from math import isfinite
+from pathlib import Path
+import yaml
+
+
+@dataclass(frozen=True)
+class RiskConfig:
+    max_inventory: int = 40
+    max_order: int = 8
+    max_orders: int = 8
+    max_exposure: int = 100_000_000
+    max_drawdown: int = 5_000_000
+    max_loss: int = 5_000_000
+    min_capital: int = 100_000
+    stale_ms: int = 1500
+
+
+@dataclass(frozen=True)
+class StrategyConfig:
+    quantity: int = 4
+    half_spread: float = 3.0
+    gamma: float = 0.03
+    k: float = 0.45
+    min_spread: float = 2.0
+    max_spread: float = 60.0
+    horizon_s: float = 10.0
+    refresh_ms: int = 300
+    price_threshold: int = 1
+    window: int = 64
+    markout_ms: int = 1000
+    suspend_score: float = 0.88
+    inventory_management: bool = True
+    volatility_adaptation: bool = True
+    toxicity: bool = True
+    dynamic_size: bool = True
+
+
+@dataclass(frozen=True)
+class Config:
+    seed: int = 1
+    steps: int = 1200
+    step_ms: int = 100
+    regime: str = "normal"
+    strategy: str = "adaptive"
+    initial_price: int = 10_000
+    tick_value: int = 100
+    lot: int = 1
+    capital: int = 1_000_000_000
+    maker_fee_ppm: int = 20
+    taker_fee_ppm: int = 80
+    execution_latency_ms: int = 15
+    cancel_latency_ms: int = 25
+    report_latency_ms: int = 5
+    report_jitter_ms: int = 0
+    duplicate_reports: bool = False
+    initial_depth: int = 40
+    levels: int = 4
+    arrival_rate: float = 1.8
+    fundamental_sigma: float = 0.6
+    drift: float = 0.0
+    risk: RiskConfig = field(default_factory=RiskConfig)
+    quoting: StrategyConfig = field(default_factory=StrategyConfig)
+
+    def validate(self) -> "Config":
+        for key, value in asdict(self).items():
+            if isinstance(value, (int, float)) and not isfinite(value):
+                raise ValueError(f"nonfinite {key}")
+        for key in ("steps", "step_ms", "initial_price", "tick_value", "lot", "capital", "initial_depth", "levels"):
+            value = getattr(self, key)
+            if type(value) is not int or value <= 0:
+                raise ValueError(f"invalid {key}")
+        for key in ("execution_latency_ms", "cancel_latency_ms", "report_latency_ms", "report_jitter_ms"):
+            if type(getattr(self, key)) is not int or getattr(self, key) < 0:
+                raise ValueError(f"invalid {key}")
+        for key, value in asdict(self.risk).items():
+            if type(value) is not int or value < (0 if key == "min_capital" else 1):
+                raise ValueError(f"invalid risk {key}")
+        for key, value in asdict(self.quoting).items():
+            if not isinstance(value, bool) and (not isfinite(value) or value <= 0):
+                raise ValueError(f"invalid strategy {key}")
+        if self.quoting.quantity % self.lot or self.initial_depth % self.lot:
+            raise ValueError("configured sizes must be integer lots")
+        if self.quoting.min_spread > self.quoting.max_spread or self.quoting.suspend_score > 1:
+            raise ValueError("invalid spread/score bounds")
+        if self.arrival_rate < 0 or self.fundamental_sigma < 0:
+            raise ValueError("negative market parameters")
+        if any(type(x) is not int or abs(x) > 100_000 for x in (self.maker_fee_ppm, self.taker_fee_ppm)):
+            raise ValueError("fee must be integer ppm within +/- 10%")
+        if self.strategy not in {"fixed", "as", "adaptive"}:
+            raise ValueError("unknown strategy")
+        return self
+
+
+def load_config(path: str | Path) -> Config:
+    data = yaml.safe_load(Path(path).read_text(encoding="utf-8")) or {}
+    data["risk"] = RiskConfig(**data.get("risk", {}))
+    data["quoting"] = StrategyConfig(**data.get("quoting", {}))
+    return Config(**data).validate()
