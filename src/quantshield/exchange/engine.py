@@ -98,6 +98,11 @@ class Exchange:
         if not remaining or order.market or status == "self_cancel":
             self._report(order.owner, order.order_id, "terminal")
 
-    def snapshot(self, depth: int = 5) -> Snapshot:
+    def snapshot(self, depth: int = 5, since_sequence: int = 0) -> Snapshot:
+        recent = []
+        for trade in reversed(self.trades):
+            if trade.sequence <= since_sequence:
+                break
+            recent.append(trade)
         return Snapshot(self.loop.now, self.last_update, self.book.depth(Side.BUY, depth),
-                        self.book.depth(Side.SELL, depth), tuple(self.trades), self.cancellations)
+                        self.book.depth(Side.SELL, depth), tuple(reversed(recent)), self.cancellations)

@@ -1,0 +1,7 @@
+{
+  "base": "python:3.11.14-slim-bookworm",
+  "build_and_sample_seconds": 19.8071804,
+  "image": "quantshield:1.0",
+  "build_cached_seconds": 10.4023143,
+  "note": "Dependency layers cached; source rebuilt"
+}

@@ -29,7 +29,8 @@ class Ledger:
             if self.executions[fill.execution_id] != fill:
                 raise ValueError("conflicting duplicate execution")
             return False
-        if fill.quantity <= 0 or fill.price <= 0 or not isinstance(fill.side, Side):
+        if (any(type(x) is not int for x in (fill.quantity, fill.price, fill.fee, fill.time_ms)) or
+                fill.quantity <= 0 or fill.price <= 0 or fill.time_ms < 0 or not isinstance(fill.side, Side)):
             raise ValueError("invalid fill")
         old = self.inventory
         change = int(fill.side) * fill.quantity

@@ -1,0 +1,53 @@
+{
+  "python": "3.11.14",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "logical_cpus": 16,
+  "system_ram_bytes": 16556589056,
+  "simulation": [
+    {
+      "multiplier": 1,
+      "steps": 1200,
+      "profiled_elapsed_s": 2.5377532000129577,
+      "elapsed_s": 0.7746352000103798,
+      "events": 22309,
+      "simulation_events_per_second": 28799.36258990176,
+      "decision_mean_us": 75.11325,
+      "decision_p50_us": 66.75,
+      "decision_p95_us": 126.24999999999996,
+      "decision_p99_us": 188.617
+    },
+    {
+      "multiplier": 10,
+      "steps": 12000,
+      "profiled_elapsed_s": 20.642209800018463,
+      "elapsed_s": 6.541150700009894,
+      "events": 152673,
+      "simulation_events_per_second": 23340.3887178091,
+      "decision_mean_us": 57.48555833333333,
+      "decision_p50_us": 57.7,
+      "decision_p95_us": 133.4,
+      "decision_p99_us": 190.10800000000017
+    }
+  ],
+  "matching": [
+    {
+      "pairs": 10000,
+      "order_operations": 20000,
+      "elapsed_s": 0.06824110000161454,
+      "orders_per_second": 293078.51133007545,
+      "fills_per_second": 146539.25566503772,
+      "scope": "OrderBook insert/match only; excludes gateway, network and accounting"
+    },
+    {
+      "pairs": 100000,
+      "order_operations": 200000,
+      "elapsed_s": 0.7031415000092238,
+      "orders_per_second": 284437.76963438565,
+      "fills_per_second": 142218.88481719283,
+      "scope": "OrderBook insert/match only; excludes gateway, network and accounting"
+    }
+  ],
+  "python_traced_peak_bytes_1x": 13326887,
+  "process_rss_after_profiling_bytes": 205766656,
+  "memory_note": "Tracemalloc peak is Python allocations in a separate 1x run; RSS includes interpreter/native libraries and retained allocator pages."
+}

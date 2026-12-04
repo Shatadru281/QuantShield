@@ -1,0 +1,5 @@
+steps: 600
+step_ms: 100
+seed: 1001
+strategy: adaptive
+regime: normal

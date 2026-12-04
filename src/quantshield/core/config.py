@@ -37,6 +37,39 @@ class StrategyConfig:
 
 
 @dataclass(frozen=True)
+class ToxicityConfig:
+    ofi_weight: float = 0.25
+    trade_weight: float = 0.25
+    momentum_weight: float = 0.20
+    baseline: float = 0.08
+    withdrawal_weight: float = 0.22
+    volatility_weight: float = 0.12
+    intensity_weight: float = 0.12
+    markout_weight: float = 0.18
+    ofi_scale: float = 3.0
+    volatility_scale: float = 10.0
+    intensity_threshold: float = 30.0
+    intensity_scale: float = 30.0
+    markout_scale: float = 5.0
+
+
+@dataclass(frozen=True)
+class ParticipantConfig:
+    noise: bool = True
+    informed: bool = True
+    momentum: bool = True
+    reversion: bool = True
+    aggressive: bool = True
+    burst: bool = True
+    liquidity_provider: bool = True
+    fixed_competitor: bool = True
+    inventory_competitor: bool = True
+    informed_multiplier: int = 3
+    aggressive_multiplier: int = 3
+    burst_count: int = 4
+
+
+@dataclass(frozen=True)
 class Config:
     seed: int = 1
     steps: int = 1200
@@ -61,6 +94,8 @@ class Config:
     drift: float = 0.0
     risk: RiskConfig = field(default_factory=RiskConfig)
     quoting: StrategyConfig = field(default_factory=StrategyConfig)
+    toxicity_model: ToxicityConfig = field(default_factory=ToxicityConfig)
+    participants: ParticipantConfig = field(default_factory=ParticipantConfig)
 
     def validate(self) -> "Config":
         for key, value in asdict(self).items():
@@ -79,8 +114,20 @@ class Config:
         for key, value in asdict(self.quoting).items():
             if not isinstance(value, bool) and (not isfinite(value) or value <= 0):
                 raise ValueError(f"invalid strategy {key}")
+        for key, value in asdict(self.toxicity_model).items():
+            if not isfinite(value) or value < 0 or (key.endswith('scale') and value == 0):
+                raise ValueError(f"invalid toxicity {key}")
+        for key, value in asdict(self.participants).items():
+            if key.endswith('multiplier') or key == 'burst_count':
+                if type(value) is not int or value <= 0:
+                    raise ValueError(f"invalid participant {key}")
+            elif type(value) is not bool:
+                raise ValueError(f"participant {key} must be boolean")
         if self.quoting.quantity % self.lot or self.initial_depth % self.lot:
             raise ValueError("configured sizes must be integer lots")
+        for key in ("quantity", "refresh_ms", "price_threshold", "window", "markout_ms"):
+            if type(getattr(self.quoting, key)) is not int:
+                raise ValueError(f"strategy {key} must be integer")
         if self.quoting.min_spread > self.quoting.max_spread or self.quoting.suspend_score > 1:
             raise ValueError("invalid spread/score bounds")
         if self.arrival_rate < 0 or self.fundamental_sigma < 0:
@@ -96,4 +143,6 @@ def load_config(path: str | Path) -> Config:
     data = yaml.safe_load(Path(path).read_text(encoding="utf-8")) or {}
     data["risk"] = RiskConfig(**data.get("risk", {}))
     data["quoting"] = StrategyConfig(**data.get("quoting", {}))
+    data["toxicity_model"] = ToxicityConfig(**data.get("toxicity_model", {}))
+    data["participants"] = ParticipantConfig(**data.get("participants", {}))
     return Config(**data).validate()

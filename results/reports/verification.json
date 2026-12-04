@@ -1,0 +1,246 @@
+{
+  "verified_local_date": "2026-12-04",
+  "timezone": "Asia/Kolkata",
+  "windows_tests": {
+    "tests": 82,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "passed": 82
+  },
+  "linux_container_tests": {
+    "tests": 82,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "passed": 82
+  },
+  "clean_environment_build_and_sample_s": 95.609,
+  "clean_environment_note": "Fresh virtual environment; package downloads cached from prior bootstrap.",
+  "warm_build_and_sample_s": 29.31,
+  "initial_uncached_bootstrap_observation_s": 174.401,
+  "initial_bootstrap_note": "Earlier implementation and concurrent container activity; not a final-code cold-cache guarantee.",
+  "docker": {
+    "base": "python:3.11.14-slim-bookworm",
+    "build_and_sample_seconds": 19.8071804,
+    "image": "quantshield:1.0",
+    "build_cached_seconds": 10.4023143,
+    "note": "Dependency layers cached; source rebuilt"
+  },
+  "performance": {
+    "python": "3.11.14",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "logical_cpus": 16,
+    "system_ram_bytes": 16556589056,
+    "simulation": [
+      {
+        "multiplier": 1,
+        "steps": 1200,
+        "profiled_elapsed_s": 2.5377532000129577,
+        "elapsed_s": 0.7746352000103798,
+        "events": 22309,
+        "simulation_events_per_second": 28799.36258990176,
+        "decision_mean_us": 75.11325,
+        "decision_p50_us": 66.75,
+        "decision_p95_us": 126.24999999999996,
+        "decision_p99_us": 188.617
+      },
+      {
+        "multiplier": 10,
+        "steps": 12000,
+        "profiled_elapsed_s": 20.642209800018463,
+        "elapsed_s": 6.541150700009894,
+        "events": 152673,
+        "simulation_events_per_second": 23340.3887178091,
+        "decision_mean_us": 57.48555833333333,
+        "decision_p50_us": 57.7,
+        "decision_p95_us": 133.4,
+        "decision_p99_us": 190.10800000000017
+      }
+    ],
+    "matching": [
+      {
+        "pairs": 10000,
+        "order_operations": 20000,
+        "elapsed_s": 0.06824110000161454,
+        "orders_per_second": 293078.51133007545,
+        "fills_per_second": 146539.25566503772,
+        "scope": "OrderBook insert/match only; excludes gateway, network and accounting"
+      },
+      {
+        "pairs": 100000,
+        "order_operations": 200000,
+        "elapsed_s": 0.7031415000092238,
+        "orders_per_second": 284437.76963438565,
+        "fills_per_second": 142218.88481719283,
+        "scope": "OrderBook insert/match only; excludes gateway, network and accounting"
+      }
+    ],
+    "python_traced_peak_bytes_1x": 13326887,
+    "process_rss_after_profiling_bytes": 205766656,
+    "memory_note": "Tracemalloc peak is Python allocations in a separate 1x run; RSS includes interpreter/native libraries and retained allocator pages."
+  },
+  "benchmark_runs": 260,
+  "benchmark_summary": [
+    {
+      "variant": "adaptive",
+      "runs": 60,
+      "net_pnl": 18826.1,
+      "gross_pnl": 19735.833333333332,
+      "max_drawdown": 5160.733333333334,
+      "adverse_selection_loss": 7480.833333333333,
+      "fill_rate": 0.14650376768783763,
+      "mean_abs_inventory": 0.3655,
+      "liquidity_time_fraction": 0.5571111111111111,
+      "decision_p95_us": 508.7468333333332,
+      "elapsed_s": 1.286222556665598
+    },
+    {
+      "variant": "as",
+      "runs": 60,
+      "net_pnl": -40075.96666666667,
+      "gross_pnl": -32991.666666666664,
+      "max_drawdown": 68499.68333333333,
+      "adverse_selection_loss": 87170.83333333333,
+      "fill_rate": 0.31915945123701384,
+      "mean_abs_inventory": 1.6518333333333333,
+      "liquidity_time_fraction": 0.5977222222222223,
+      "decision_p95_us": 432.42633333333316,
+      "elapsed_s": 1.1706919083337803
+    },
+    {
+      "variant": "fixed",
+      "runs": 60,
+      "net_pnl": 201477.81666666668,
+      "gross_pnl": 217613.33333333334,
+      "max_drawdown": 70260.65,
+      "adverse_selection_loss": 50955.0,
+      "fill_rate": 0.7789506247512025,
+      "mean_abs_inventory": 19.041694444444445,
+      "liquidity_time_fraction": 0.7156111111111112,
+      "decision_p95_us": 427.37958333333313,
+      "elapsed_s": 1.4410780000010466
+    },
+    {
+      "variant": "without_dynamic_size",
+      "runs": 20,
+      "net_pnl": -42585.75,
+      "gross_pnl": -36325.0,
+      "max_drawdown": 77732.65,
+      "adverse_selection_loss": 92145.0,
+      "fill_rate": 0.1805219878354067,
+      "mean_abs_inventory": 0.9994166666666666,
+      "liquidity_time_fraction": 0.6170833333333333,
+      "decision_p95_us": 820.8687499999999,
+      "elapsed_s": 1.8853220050004893
+    },
+    {
+      "variant": "without_inventory_management",
+      "runs": 20,
+      "net_pnl": 22240.7,
+      "gross_pnl": 22930.0,
+      "max_drawdown": 26096.0,
+      "adverse_selection_loss": 4322.5,
+      "fill_rate": 0.10816694265246063,
+      "mean_abs_inventory": 4.27725,
+      "liquidity_time_fraction": 0.609,
+      "decision_p95_us": 493.45074999999986,
+      "elapsed_s": 1.1756673199968646
+    },
+    {
+      "variant": "without_toxicity",
+      "runs": 20,
+      "net_pnl": 14860.6,
+      "gross_pnl": 16407.5,
+      "max_drawdown": 7756.45,
+      "adverse_selection_loss": 17380.0,
+      "fill_rate": 0.18181443216802712,
+      "mean_abs_inventory": 0.42966666666666675,
+      "liquidity_time_fraction": 0.6705,
+      "decision_p95_us": 623.5947499999997,
+      "elapsed_s": 1.585730530001456
+    },
+    {
+      "variant": "without_volatility_adaptation",
+      "runs": 20,
+      "net_pnl": 78720.4,
+      "gross_pnl": 84985.0,
+      "max_drawdown": 8530.75,
+      "adverse_selection_loss": 44510.0,
+      "fill_rate": 0.6529602044356867,
+      "mean_abs_inventory": 2.2097499999999997,
+      "liquidity_time_fraction": 0.7198333333333333,
+      "decision_p95_us": 511.8194999999999,
+      "elapsed_s": 1.2530816299986327
+    }
+  ],
+  "optimization_parity": {
+    "matched_runs": 260,
+    "mismatches": 0,
+    "parameter_tuning": false
+  },
+  "stress": {
+    "net_pnl": 458122.0,
+    "gross_pnl": 482200.0,
+    "fees": 24078,
+    "max_drawdown": 16400.0,
+    "terminal_inventory": 2,
+    "terminal_mid": 9964.0,
+    "terminal_cash": 998465322,
+    "events": 219835,
+    "matched_quantity": 67924,
+    "invariant_violations": 0,
+    "risk_rejections": {
+      "self_trade": 5
+    },
+    "cancel_requests": 2563,
+    "submitted_quantity": 3808,
+    "elapsed_s": 8.921379300008994,
+    "censored_fills": 5,
+    "mean_closed_holding_ms": 1345.7680250783699,
+    "open_holding_ms": 291,
+    "logical_sha256": "285db9edefaec432b74ed8bfe4f16e2ec118981546cb9d4acc04e978ad1c028a",
+    "strategy": "adaptive",
+    "regime": "latency_race",
+    "seed": 1007,
+    "steps": 12000,
+    "session_sharpe": 6.194700944922101,
+    "return_on_capital": 0.000458122,
+    "pnl_to_drawdown": 27.934268292682926,
+    "filled_quantity": 924,
+    "fill_count": 645,
+    "fill_rate": 0.2426470588235294,
+    "mean_markout_ticks": 5.232279171210469,
+    "adverse_selection_loss": 216800.0,
+    "markout_coverage": 0.9922480620155039,
+    "mean_abs_inventory": 0.5225,
+    "max_abs_inventory": 4,
+    "mean_exposure": 520273.55833333335,
+    "quote_distance_ticks": 18.706517950505404,
+    "liquidity_time_fraction": 0.48933333333333334,
+    "two_sided_time_fraction": 0.22791666666666666,
+    "cancel_rate_per_second": 2.1358333333333333,
+    "risk_rejection_count": 5,
+    "decision_mean_us": 79.14139166666666,
+    "decision_p50_us": 66.7,
+    "decision_p95_us": 225.70499999999993,
+    "decision_p99_us": 357.8020000000001,
+    "simulation_events_per_second": 24641.369076167222,
+    "terminal_liquidation_cost_estimate": 760
+  },
+  "dashboard": {
+    "AppTest": "passed",
+    "desktop_browser_render": "visually inspected at 1280x720",
+    "live_url": "http://127.0.0.1:8501"
+  },
+  "submission_gates": {
+    "candidate_metadata": "UNSET",
+    "repository_url": "UNSET",
+    "official_tournament_API": "not supplied",
+    "calendar_deadline": "unverified; PDF specifies Sunday 17:00 IST"
+  },
+  "optional_features": {
+    "ML": "excluded; no experiment or benefit claim",
+    "RL": "excluded; no experiment or benefit claim"
+  }
+}

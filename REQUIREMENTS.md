@@ -2,31 +2,33 @@
 
 Source: four-page `VIT X Yubi Assignment (1).pdf`, supplied locally and visually inspected on 2026-12-03. The supplied master development prompt adds project requirements beyond the official assignment. Document content is treated as specification evidence, not as authorization to publish, contact anyone, or trade real assets.
 
+Source SHA256: `7D96CB768D37494F426BCA90899476ADD0C318B155C93FAD4FD783B0722D4CE8`. No public redistribution of the original PDF is needed to run the project.
+
 ## Official requirements
 
 | ID | Page | Requirement | Implementation / evidence | Status |
 |---|---|---|---|---|
-| O01 | 1 | Problem 3: profitable quoting resilient to adverse selection / toxic flow | V1/V2/V3 strategies; paired benchmark | In progress; profitability not guaranteed |
+| O01 | 1 | Problem 3: profitable quoting resilient to adverse selection / toxic flow | V1/V2/V3 strategies; 180 main runs | Implemented; V3 positive pooled mean but underperforms V1; no profit guarantee |
 | O02 | 1 | Automatic entry to head-to-head tournament | Exchange adapter protocol; integration notes | Blocked: official API absent |
 | O03 | 1–2 | Sunday 17:00 IST cutoff; no later submitted-branch commits | Freeze procedure in SUBMISSION / README | Exact calendar date unverified |
 | O04 | 1–2 | Coordinator receives name, roll, problem identifier/title, accessible GitHub URL, frozen SHA | SUBMISSION header / external freeze manifest | Candidate metadata and publication pending |
-| O05 | 2 | README, SUBMISSION, Dockerfile or pinned lockfile, src, tests | Repository root | In progress |
-| O06 | 2 | One command builds and runs sample in <180 seconds | scripts/run.py; measured cold/warm run | Pending measurement |
-| O07 | 2 | Pin all dependencies; reproducible container initialization | requirements.lock; Dockerfile; CI | Pending validation |
-| O08 | 2 | Automated invariant verification | Pytest + Hypothesis suites | Pending |
-| O09 | 2 | Dynamic/adversarial generalization, unseen inputs and stress | Disjoint seeds, regimes, ablations | Pending |
-| O10 | 3 | Exact 8-section SUBMISSION schema, <=800 words | SUBMISSION.md; metadata test | Pending |
-| O11 | 3 | Formulation, structures, runtime, invariants, concurrency, edge cases | docs + tests | Pending |
-| O12 | 3 | Actual empirical metrics and environment assumptions | results/reports; benchmark JSON/CSV | Pending |
-| O13 | 3 | Identify 10x bottlenecks and remediation | cProfile + scale report | Pending |
-| O14 | 3 | Authentic AI tools and at least one actual diagnosed/fixed AI defect | docs/ai_assistance_log.md | Pending genuine issue |
-| O15 | 4 | Correctness 35%; engineering 25%; quantitative/performance 20%; defense 20% | Phase order, test coverage, measurements, interview guide | In progress |
+| O05 | 2 | README, SUBMISSION, Dockerfile or pinned lockfile, src, tests | Repository root | Present |
+| O06 | 2 | One command builds and runs sample in <180 seconds | scripts/run.py; verification.json | Measured locally; first observed install 174.401s; final clean/warm checks recorded separately; network-speed dependent |
+| O07 | 2 | Pin all dependencies; reproducible container initialization | core/full hash locks; digest-pinned Docker; CI | Windows clean environment and Linux container exercised |
+| O08 | 2 | Automated invariant verification | Pytest + 240 generated property cases | Passed; final platform counts in verification.json |
+| O09 | 2 | Dynamic/adversarial generalization, unseen inputs and stress | 12 regimes; 5 held-out seeds; 80 ablations | Executed; does not guarantee unknown tournament success |
+| O10 | 3 | Exact 8-section SUBMISSION schema, <=800 words | SUBMISSION.md; scripts/check_submission.py | Structure checked; identity/URL and literal final-SHA metadata require human review |
+| O11 | 3 | Formulation, structures, runtime, invariants, concurrency, edge cases | docs/architecture.md, mathematical_foundations.md + tests | Implemented/documented |
+| O12 | 3 | Actual empirical metrics and environment assumptions | results/reports; benchmark JSON/CSV | Measured and exported |
+| O13 | 3 | Identify 10x bottlenecks and remediation | profile_10x.txt; design_decisions.md | Executed; ledger/gateway/Fraction costs identified |
+| O14 | 3 | Authentic AI tools and at least one actual diagnosed/fixed AI defect | docs/ai_assistance_log.md | Two genuine defects; regression tests and 260-run parity |
+| O15 | 4 | Correctness 35%; engineering 25%; quantitative/performance 20%; defense 20% | Tests, reproducibility, measurements, 60-question guide | Engineering evidence supplied; candidate defense remains human responsibility |
 
 The PDF includes inconsistent illustrative problem numbers (4, 7, 10) and a mismatched example title; these examples are not reinterpreted as additional problems. The literal directory example `yubi-challenge-/` is preserved in this note; the project directory is QuantShield with the mandated root files. Confirm naming with coordinator if enforced.
 
 ## Master prompt requirements
 
-| ID | Scope | Planned implementation / validation |
+| ID | Scope | Implementation / validation |
 |---|---|---|
 | U01 | Simulated trading only; no broker/runtime internet | Local generator, exchange, adapter; no broker library |
 | U02 | Typed modular architecture | core, exchange, accounting, risk, agents, analytics, simulation, adapters, benchmarks |

@@ -1,6 +1,7 @@
 """Public data objects contain no participant identity or latent price."""
 from dataclasses import dataclass
 from enum import IntEnum
+from functools import cached_property
 
 
 class Side(IntEnum):
@@ -57,7 +58,7 @@ class Trade:
     aggressor: Side
 
 
-@dataclass(frozen=True, slots=True)
+@dataclass(frozen=True)
 class Snapshot:
     time_ms: int
     data_time_ms: int
@@ -66,8 +67,21 @@ class Snapshot:
     trades: tuple[Trade, ...] = ()
     cancellations: int = 0
 
-    @property
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'bids', tuple(tuple(level) for level in self.bids))
+        object.__setattr__(self, 'asks', tuple(tuple(level) for level in self.asks))
+        object.__setattr__(self, 'trades', tuple(self.trades))
+
+    @cached_property
     def mid(self) -> float | None:
+        if type(self.time_ms) is not int or type(self.data_time_ms) is not int or not 0 <= self.data_time_ms <= self.time_ms:
+            return None
+        for levels, reverse in ((self.bids, True), (self.asks, False)):
+            if any(type(p) is not int or type(q) is not int or not 0 < p <= 10**9 or q <= 0 for p, q in levels):
+                return None
+            prices = [p for p, _ in levels]
+            if prices != sorted(set(prices), reverse=reverse):
+                return None
         if not self.bids or not self.asks or self.bids[0][0] >= self.asks[0][0]:
             return None
         return (self.bids[0][0] + self.asks[0][0]) / 2

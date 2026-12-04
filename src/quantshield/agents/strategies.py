@@ -8,6 +8,10 @@ from quantshield.core.models import PortfolioView, Quote, Side, Snapshot
 class FixedSpread:
     def __init__(self, config: StrategyConfig, lot: int = 1):
         self.config, self.lot = config, lot
+        self.session_end_ms: int | None = None
+
+    def horizon(self, now_ms: int) -> float:
+        return self.config.horizon_s if self.session_end_ms is None else min(self.config.horizon_s, max(0, (self.session_end_ms - now_ms) / 1000))
 
     def decide(self, market: Snapshot, portfolio: PortfolioView, features=None) -> tuple[Quote, ...]:
         if market.mid is None or portfolio.killed:
@@ -47,7 +51,7 @@ class AvellanedaStoikov(FixedSpread):
             return ()
         q = portfolio.inventory if self.config.inventory_management else 0
         sigma = features.sigma if self.config.volatility_adaptation else 1.0
-        tau = self.config.horizon_s  # rolling control horizon, not terminal liquidation
+        tau = self.horizon(market.time_ms)
         try:
             reservation, spread = avellaneda_stoikov(market.mid, q, self.config.gamma, sigma, tau, self.config.k)
         except (ValueError, OverflowError):
@@ -66,7 +70,7 @@ class AvellanedaStoikov(FixedSpread):
             if isinstance(self, Adaptive) and self.config.dynamic_size:
                 inventory_penalty = max(0, int(side) * features.inventory_utilization)
                 size = max(self.lot, int(size * (1 - 0.7 * score) / (1 + features.sigma / 10) * (1 - 0.7 * inventory_penalty)) // self.lot * self.lot)
-            distance = spread / 2 * (1 + score)
+            distance = min(self.config.max_spread / 2, spread / 2 * (1 + score))
             value = reservation - int(side) * distance
             price = floor(value) if side == Side.BUY else ceil(value)
             # Passive pricing; matching engine remains authoritative if the book moves.
@@ -90,7 +94,7 @@ class Adaptive(AvellanedaStoikov):
         sigma = features.sigma if self.config.volatility_adaptation else 1.0
         q = portfolio.inventory if self.config.inventory_management else 0
         try:
-            reservation, spread = avellaneda_stoikov(market.mid, q, gamma, sigma, self.config.horizon_s, self.config.k)
+            reservation, spread = avellaneda_stoikov(market.mid, q, gamma, sigma, self.horizon(market.time_ms), self.config.k)
         except (ValueError, OverflowError):
             return ()
         spread = max(self.config.min_spread, min(self.config.max_spread, spread))

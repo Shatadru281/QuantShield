@@ -54,5 +54,6 @@ class Scenario:
                 kind = "informed"
             direction = 1 if self.flow_rng.random() > 0.5 else -1
             quantity = int(self.flow_rng.integers(1, 6)) * c.lot
-            events.append((kind, direction, quantity))
+            if getattr(c.participants, kind):
+                events.append((kind, direction, quantity))
         return MarketPulse(round(self.reference), self.fundamental, spread, withdraw, tuple(events), regime)

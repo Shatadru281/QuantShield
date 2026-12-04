@@ -1,0 +1,10 @@
+steps: 12000
+step_ms: 100
+seed: 1007
+strategy: adaptive
+regime: latency_race
+execution_latency_ms: 170
+cancel_latency_ms: 250
+report_latency_ms: 50
+report_jitter_ms: 80
+duplicate_reports: true

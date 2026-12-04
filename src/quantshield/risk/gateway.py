@@ -45,6 +45,13 @@ class RiskGateway:
             if message.fill is not None:
                 if reservation is None:
                     raise RuntimeError("fill for unreserved order")
+                fill = message.fill
+                if (fill.order_id != message.order_id or fill.side != reservation.order.side or
+                        type(fill.quantity) is not int or type(fill.price) is not int or
+                        fill.quantity <= 0 or fill.price <= 0):
+                    raise ValueError("execution disagrees with reserved order")
+                if fill.execution_id not in self.ledger.executions and fill.quantity > reservation.remaining:
+                    raise ValueError("execution exceeds remaining reservation")
                 if self.ledger.apply(message.fill):
                     reservation.remaining -= message.fill.quantity
                     if reservation.remaining < 0:

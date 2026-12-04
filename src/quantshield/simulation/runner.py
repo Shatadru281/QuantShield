@@ -6,6 +6,7 @@ import json
 from quantshield.adapters.simulated import SimulatedAdapter
 from quantshield.agents.strategies import make_strategy
 from quantshield.analytics.features import FeatureEngine
+from quantshield.analytics.toxicity import StatisticalToxicity
 from quantshield.core.config import Config, RiskConfig
 from quantshield.core.events import EventLoop
 from quantshield.core.models import Quote, Side, Snapshot
@@ -31,11 +32,15 @@ def run_simulation(config: Config) -> SimulationResult:
     main = RiskGateway("quantshield", exchange, c)
     adapter = SimulatedAdapter(main)
     strategy = make_strategy(c.strategy, c.quoting, c.lot)
+    strategy.session_end_ms = c.steps * c.step_ms
+    if hasattr(strategy, 'detector'):
+        strategy.detector = StatisticalToxicity(c.toxicity_model)
     features = FeatureEngine(c.quoting.window, c.quoting.markout_ms, c.risk.stale_ms)
     external_config = replace(c, capital=10**15)
     generous = RiskConfig(10**8, 10**6, 1000, 10**17, 10**14, 10**14, 0, 10_000)
     providers = {name: RiskGateway(name, exchange, external_config, generous)
-                 for name in ("liquidity", "fixed_competitor", "inventory_competitor")}
+                 for name in ("liquidity", "fixed_competitor", "inventory_competitor")
+                 if getattr(c.participants, 'liquidity_provider' if name == 'liquidity' else name)}
     takers = {name: RiskGateway(name, exchange, external_config, generous)
               for name in ("noise", "informed", "momentum", "reversion", "aggressive", "burst")}
     accounts = [main, *providers.values(), *takers.values()]
@@ -43,6 +48,7 @@ def run_simulation(config: Config) -> SimulationResult:
     rows, timings = [], []
     last_mid = float(c.initial_price)
     prior_mid = last_mid
+    last_trade_sequence = 0
 
     def replenish(reference: int, spread: int, withdraw: bool) -> None:
         # Background providers have their own indicative reference; QuantShield does not.
@@ -70,7 +76,7 @@ def run_simulation(config: Config) -> SimulationResult:
     for step in range(c.steps):
         loop.run((step + 1) * c.step_ms)
         pulse = scenario.advance(step)
-        market = exchange.snapshot()
+        market = exchange.snapshot(since_sequence=last_trade_sequence)
         mid = market.mid
         if mid is not None:
             last_mid = mid
@@ -84,14 +90,16 @@ def run_simulation(config: Config) -> SimulationResult:
                 direction = 1 if last_mid >= prior_mid else -1
             elif kind == "reversion":
                 direction = 1 if last_mid < c.initial_price else -1
-            size = qty * (3 if kind in {"informed", "aggressive"} else 1)
-            repetitions = 4 if kind == "burst" else 1
+            size = qty * (c.participants.informed_multiplier if kind == 'informed' else
+                          c.participants.aggressive_multiplier if kind == 'aggressive' else 1)
+            repetitions = c.participants.burst_count if kind == "burst" else 1
             for _ in range(repetitions):
                 trader.place(Quote(Side(direction), max(1, round(last_mid + direction * 40)), size), market=True)
         prior_mid = last_mid
         adapter.observe(market)
         t0 = perf_counter_ns()
         feature = features.update(market, main.ledger.fills, main.ledger.inventory, c.risk.max_inventory)
+        last_trade_sequence = features.last_trade
         desired = strategy.decide(market, adapter.portfolio(), feature)
         adapter.quotes(desired, loop.now, strategy.refresh(feature), c.quoting.price_threshold)
         timings.append((perf_counter_ns() - t0) / 1000)
@@ -120,6 +128,11 @@ def run_simulation(config: Config) -> SimulationResult:
     assert sum(g.ledger.inventory for g in accounts) == 0
     assert sum(g.ledger.cash for g in accounts) + exchange.fee_balance == sum(g.ledger.starting_capital for g in accounts)
     terminal = main.ledger.mark(last_mid)
+    rows.append({**rows[-1], "time_ms": loop.now, "terminal": True,
+                 "bid": None, "ask": None, "inventory": main.ledger.inventory,
+                 "cash": main.ledger.cash, "equity": float(terminal), "net_pnl": float(terminal - c.capital),
+                 "realized": float(main.ledger.realized), "unrealized": float(main.ledger.unrealized(last_mid)),
+                 "fees": main.ledger.fees, "killed": main.killed, "decision_us": 0.0})
     logical = [{k: v for k, v in row.items() if k != "decision_us"} for row in rows]
     metrics = {"net_pnl": float(terminal - c.capital), "gross_pnl": float(terminal - c.capital + main.ledger.fees),
                "fees": main.ledger.fees, "max_drawdown": float(main.ledger.max_drawdown),
@@ -132,4 +145,7 @@ def run_simulation(config: Config) -> SimulationResult:
                "mean_closed_holding_ms": sum(main.ledger.closed_holding_ms) / max(1, len(main.ledger.closed_holding_ms)),
                "open_holding_ms": loop.now - main.ledger.opened_ms if main.ledger.opened_ms is not None else 0,
                "logical_sha256": hashlib.sha256(json.dumps(logical, sort_keys=True).encode()).hexdigest()}
-    return SimulationResult(asdict(c), rows, [asdict(f) for f in main.ledger.fills], main.history, metrics)
+    result = SimulationResult(asdict(c), rows, [asdict(f) for f in main.ledger.fills], main.history, metrics)
+    from quantshield.analytics.metrics import summarize
+    result.metrics = summarize(result)
+    return result

@@ -4,21 +4,23 @@ Progress is evidence-based; a checkbox means executed and verified, not merely w
 
 - [x] Inspect workspace, read all four assignment pages, record official requirements and ambiguities.
 - [x] Phase 1 — domain types, deterministic event queue, FIFO order book, exact accounting, fixed-spread end-to-end baseline. Acceptance: 24 independent matching/accounting/risk tests passed, including reproducible end-to-end baseline.
-- [ ] Phase 2 — features, dimensionally explicit AS model, compulsory risk gateway. Acceptance: numerical reference, pending exposure, cancellation/report ordering and kill tests pass. Depends on phase 1.
-- [ ] Phase 3 — all regimes, opposing participants, directional toxicity and adaptive V3. Acceptance: causal data boundary and deterministic stress runs pass. Depends on phase 2.
-- [ ] Phase 4 — property tests, full benchmarks, ablations and profiling at 1x/10x. Acceptance: actual CSV/JSON/plots and passing correctness suite. Depends on phase 3.
-- [ ] Phase 5 — optional intelligence decision. Acceptance: document exclusion or demonstrate benefit without leakage. Depends on phase 4.
-- [ ] Phase 6 — optional terminal and real replay/export. Acceptance: Streamlit app tests and engine-backed displays. Depends on phase 4.
-- [ ] Phase 7 — final docs, locks, Docker/CI, clean environment, audit and local freeze commit. Acceptance: all available checks pass, blocked external requirements explicitly listed. Depends on prior phases.
+- [x] Phase 2 — features, dimensionally explicit AS model, compulsory risk gateway. Numerical reference, pending exposure, cancellation/report ordering and kill tests pass.
+- [x] Phase 3 — all 12 regimes, opposing participants, directional toxicity and adaptive V3. Causal data boundary and seeded adversarial runs pass.
+- [x] Phase 4 — property tests, 180 main + 80 ablation benchmark runs, offline plots, 1x/10x profiling. A profiling optimization initially changed 120 hashes; corrected consumer cursor passes all 260 original hashes. See audit and parity report. No held-out strategy tuning.
+- [x] Phase 5 — optional intelligence decision: exclude ML/RL; no unmeasured learning benefit claimed. Rationale in design_decisions.md.
+- [x] Phase 6 — optional terminal and real replay/export. Streamlit AppTest executes controls without exceptions.
+- [x] Phase 7 — final docs, hash locks, digest-pinned Docker/CI, clean environment and authentic audit. Windows and Linux Docker each pass 82 tests; final fresh-environment bootstrap/sample 95.609s with package cache; cached Docker rebuild/sample 19.807s. Final local freeze manifest is emitted after the documentation commit. External submission gates remain explicitly open.
 
 ## External dependencies / submission gates
 
 - Candidate name, institution/roll and repository URL are not supplied; leave marked UNSET.
 - Official tournament API is not supplied: implement protocol and simulator adapter only.
 - Exact deadline date is not in PDF; Sunday 17:00 IST is verified. December 6, 2026 is provisional.
-- Docker CLI exists but Linux daemon was unavailable during initial inspection; retry at final verification.
+- Docker daemon started successfully. Core and full-tooling Linux images built; container tests executed. Final image and run checks are recorded in verification.json.
 - Publication and coordinator contact are not authorized; provide instructions only.
 
 ## Execution log
 
 2026-12-03: workspace empty; no existing project overwritten. Official PDF subsequently supplied and inspected. Primary research verified for Avellaneda–Stoikov, Cont–Kukanov–Stoikov, Glosten–Milgrom and ABIDES. Beginning core implementation with invariant safety prioritized.
+
+2026-12-04: all phases implemented and available checks executed. 180 strategy runs + 80 ablations exported; all 260 logical hashes match after the documented optimization correction. Desktop dashboard visually inspected; automated dashboard controls pass on both platforms. ML/RL excluded without fabricated training metrics. Candidate metadata, official API, exact deadline date, remote publication and coordinator submission remain external gates, not completed requirements.

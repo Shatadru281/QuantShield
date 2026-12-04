@@ -1,0 +1,30 @@
+seed: 1
+steps: 1200
+step_ms: 100
+regime: normal
+strategy: adaptive
+tick_value: 100
+lot: 1
+capital: 1000000000
+execution_latency_ms: 15
+cancel_latency_ms: 25
+report_latency_ms: 5
+maker_fee_ppm: 20
+taker_fee_ppm: 80
+risk:
+  max_inventory: 40
+  max_order: 8
+  max_orders: 8
+  max_exposure: 100000000
+  max_drawdown: 5000000
+  max_loss: 5000000
+  min_capital: 100000
+  stale_ms: 1500
+quoting:
+  quantity: 4
+  gamma: 0.03
+  k: 0.45
+  horizon_s: 10.0
+  refresh_ms: 300
+  window: 64
+  markout_ms: 1000

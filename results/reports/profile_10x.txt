@@ -1,0 +1,43 @@
+         24247945 function calls (24245556 primitive calls) in 20.339 seconds
+
+   Ordered by: cumulative time
+   List reduced from 261 to 35 due to restriction <35>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        1    0.601    0.601   20.895   20.895 runner.py:27(run_simulation)
+    69787    0.335    0.000    6.908    0.000 gateway.py:64(observe)
+    68746    0.316    0.000    6.139    0.000 ledger.py:66(mark)
+    12001    0.208    0.000    5.725    0.000 runner.py:53(replenish)
+   936962    0.804    0.000    5.315    0.000 fractions.py:357(forward)
+    12001    0.285    0.000    4.453    0.000 events.py:19(run)
+    46089    0.216    0.000    2.989    0.000 gateway.py:92(place)
+   109599    0.336    0.000    2.944    0.000 ledger.py:60(equity)
+  1515740    1.969    0.000    2.571    0.000 fractions.py:62(__new__)
+    46089    0.512    0.000    2.457    0.000 gateway.py:104(_check)
+   114762    0.509    0.000    2.375    0.000 gateway.py:35(receive)
+   506970    1.165    0.000    2.156    0.000 fractions.py:468(_sub)
+   453384    1.139    0.000    2.132    0.000 fractions.py:484(_mul)
+   293371    0.259    0.000    1.985    0.000 fractions.py:369(reverse)
+    80747    0.175    0.000    1.888    0.000 ledger.py:63(unrealized)
+    49552    0.389    0.000    1.793    0.000 ledger.py:27(apply)
+    32556    0.357    0.000    1.659    0.000 engine.py:73(_accept)
+   227898    0.683    0.000    1.279    0.000 fractions.py:452(_add)
+  2203643    0.634    0.000    1.238    0.000 {built-in method builtins.isinstance}
+   325565    0.433    0.000    0.906    0.000 fractions.py:699(_richcmp)
+    12000    0.011    0.000    0.854    0.000 simulated.py:11(observe)
+   615428    0.235    0.000    0.793    0.000 {built-in method builtins.max}
+    12000    0.245    0.000    0.717    0.000 features.py:70(update)
+   235527    0.237    0.000    0.666    0.000 {built-in method builtins.sum}
+   114762    0.380    0.000    0.656    0.000 engine.py:55(_report)
+   893699    0.347    0.000    0.604    0.000 <frozen abc>:117(__instancecheck__)
+    12000    0.101    0.000    0.590    0.000 simulated.py:17(quotes)
+    12000    0.501    0.000    0.558    0.000 scenarios.py:30(advance)
+   137492    0.090    0.000    0.548    0.000 fractions.py:725(__gt__)
+    12000    0.092    0.000    0.525    0.000 engine.py:101(snapshot)
+    24001    0.096    0.000    0.511    0.000 functools.py:981(__get__)
+    32556    0.281    0.000    0.497    0.000 book.py:46(submit)
+    12000    0.084    0.000    0.475    0.000 strategies.py:88(decide)
+  1760443    0.442    0.000    0.442    0.000 {built-in method math.gcd}
+   129706    0.139    0.000    0.421    0.000 {built-in method builtins.any}
+
+

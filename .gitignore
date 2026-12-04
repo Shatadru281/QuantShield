@@ -10,3 +10,9 @@ dist/
 work/
 results/replay*/
 results/local*/
+results/stress/run.json
+results/stress/timeseries.csv
+results/stress/orders.csv
+results/*-console.json
+results/reports/*-console.json
+results/reports/*build.log
