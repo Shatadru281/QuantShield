@@ -6,7 +6,7 @@ Institution & Roll Identifier: **UNSET — college | roll number**
 
 GitHub Repository Link: **UNSET — publication not performed**
 
-Target Commit Hash: **UNSET — solution-version reference populated after verification commit**
+Target Commit Hash: **05bf9c70da855a295bb5807f2337d08a8f5d8cd8** (verified solution-version ancestor; final frozen SHA supplied separately)
 
 ## 1. Problem Definition
 
@@ -54,4 +54,4 @@ At 10× steps, simulation takes 6.541s. cProfile identifies ledger/gateway and r
 
 OpenAI Codex (GPT-6 family; exact deployment ID unavailable) generated code, tests and documentation. Tests exposed missing inbound validation for NaN/infinite prices, negative depth and future timestamps; centralized validation fixed all four failures. A profiling optimization later skipped trades across empty-book intervals; consumer-watermark correction restored all 260 hashes. Both defects and regression tests are documented. Human review remains pending.
 
-**Submission gates:** Candidate/repository metadata, official API and dated cutoff remain unverified. PDF states Sunday 17:00 IST; December 6, 2026 is provisional. The header will identify a solution-version ancestor; the exact frozen SHA is emitted separately after the final commit to avoid self-reference. This template discrepancy requires human review. No remote push performed.
+**Submission gates:** Candidate/repository metadata, official API and dated cutoff remain unverified. PDF states Sunday 17:00 IST; December 6, 2026 is provisional. The header identifies a solution-version ancestor; the exact frozen SHA is emitted separately after the final commit to avoid self-reference. This template discrepancy requires human review. No remote push performed.
