@@ -1,7 +1,8 @@
 {
-  "base": "python:3.11.14-slim-bookworm",
-  "build_and_sample_seconds": 19.8071804,
+  "build_seconds": 8.5605762,
+  "note": "Measured with running Docker daemon; layer-cache details retained in build log",
+  "build_and_sample_seconds": 20.3335644,
   "image": "quantshield:1.0",
-  "build_cached_seconds": 10.4023143,
-  "note": "Dependency layers cached; source rebuilt"
+  "base": "python:3.11.14-slim-bookworm",
+  "source_sha256": "b3282ece36da491344812fc4a58f7701d459a00f4de88c0f35f96db52584e376"
 }

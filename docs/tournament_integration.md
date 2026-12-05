@@ -11,6 +11,8 @@ When documentation becomes available:
 5. Confirm self-trade prevention, market collars, IOC semantics, price limits, cancellation races, final valuation and permitted kill behavior. Re-run conformance tests against supplied fixtures before claiming compatibility.
 6. Measure transport-inclusive latency and scoring with real tournament rules. Local PnL is not an official score.
 
+Implement `ExecutionTransport` (`now_ms`, registration, send, cancel) and poll the gateway on an independent heartbeat. Fee validation uses the configured per-fill integer-ppm schedule; translate venue conventions explicitly. Send/cancel exceptions retain reservations because delivery may be uncertain. Report gaps have bounded buffering and heartbeat-enforced timeout; integrity faults require reconciliation beyond ordinary manual recovery. The local simulator does not implement retransmission, persistent journals or a trusted reset procedure for a real venue.
+
 ## Metadata and date
 
 Candidate full name, institution/roll and repository URL remain UNSET until supplied. Do not infer them from a Windows path or Git author. The PDF says **Sunday, 5:00 PM IST**, without a date. The requested target **December 6, 2026, 5:00 PM Asia/Kolkata** is consistent with Sunday but remains provisional pending coordinator confirmation. The source has inconsistent illustrative problem numbers; the selected identifier is correctly Problem 3 — Adversarial Market-Making Agent.

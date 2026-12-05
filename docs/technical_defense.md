@@ -55,7 +55,7 @@ Change `configs/default.yaml` quoting gamma or order quantity, explain the expec
 14. **Why log1p?** It retains accuracy when gamma/k is tiny.
 15. **Why cap the reservation shift?** Extreme variance/inventory otherwise produces unrealistic centers.
 16. **How are quotes rounded?** Bids down and asks up to integer ticks, then clipped to passive prices.
-17. **Does the maximum target spread always hold after rounding?** Rounding and wide-book passive clipping can widen it; this deviation is documented.
+17. **Does the maximum target spread always hold after rounding?** Yes. The rounded pair is projected jointly onto passive, integer-price and total-spread constraints. Projection may shift the quote center; infeasible pairs are suppressed.
 18. **What is microprice?** Top-of-book size-weighted price leaning toward the thinner side.
 19. **What is OFI?** Signed net supply/demand changes at best bid/ask, including price transitions.
 20. **Is this exact event OFI?** No, it is a sampled normalized proxy; multiple events can offset between observations.

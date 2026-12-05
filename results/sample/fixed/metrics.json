@@ -1,8 +1,9 @@
 {
+  "source_sha256": "b3282ece36da491344812fc4a58f7701d459a00f4de88c0f35f96db52584e376",
   "net_pnl": 686640.0,
   "gross_pnl": 726700.0,
   "fees": 40060,
-  "max_drawdown": 15280.0,
+  "max_drawdown": 18000.0,
   "terminal_inventory": -23,
   "terminal_mid": 10000.0,
   "terminal_cash": 1023686640,
@@ -10,11 +11,16 @@
   "matched_quantity": 13538,
   "invariant_violations": 0,
   "risk_rejections": {
-    "inventory": 13
+    "inventory": 13,
+    "invalid_or_reordered_market": 46
   },
   "cancel_requests": 212,
+  "feature_rejections": {
+    "invalid_or_stale_market": 46
+  },
+  "kill_reason": "shutdown",
   "submitted_quantity": 2524,
-  "elapsed_s": 1.8166763999906834,
+  "elapsed_s": 2.623505399998976,
   "censored_fills": 6,
   "mean_closed_holding_ms": 4625.0,
   "open_holding_ms": 6515,
@@ -25,7 +31,7 @@
   "steps": 1200,
   "session_sharpe": 6.4950990770563815,
   "return_on_capital": 0.00068664,
-  "pnl_to_drawdown": 44.93717277486911,
+  "pnl_to_drawdown": 38.14666666666667,
   "filled_quantity": 2003,
   "fill_count": 783,
   "fill_rate": 0.7935816164817749,
@@ -39,11 +45,11 @@
   "liquidity_time_fraction": 0.8783333333333333,
   "two_sided_time_fraction": 0.5175,
   "cancel_rate_per_second": 1.7666666666666666,
-  "risk_rejection_count": 13,
-  "decision_mean_us": 156.70258333333334,
-  "decision_p50_us": 140.35000000000002,
-  "decision_p95_us": 309.29499999999985,
-  "decision_p99_us": 375.803,
-  "simulation_events_per_second": 13663.963488559273,
+  "risk_rejection_count": 59,
+  "decision_mean_us": 100.43475000000001,
+  "decision_p50_us": 67.80000000000001,
+  "decision_p95_us": 228.84499999999997,
+  "decision_p99_us": 289.94499999999994,
+  "simulation_events_per_second": 9461.768212868816,
   "terminal_liquidation_cost_estimate": 8740
 }

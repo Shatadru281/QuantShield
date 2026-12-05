@@ -6,7 +6,7 @@ Institution & Roll Identifier: **UNSET — college | roll number**
 
 GitHub Repository Link: **UNSET — publication not performed**
 
-Target Commit Hash: **05bf9c70da855a295bb5807f2337d08a8f5d8cd8** (verified solution-version ancestor; final frozen SHA supplied separately)
+Target Commit Hash: **9a0c47babb6ec3fda3a557de34f32f981fd6026a** (verified solution-version ancestor; final frozen SHA supplied separately)
 
 ## 1. Problem Definition
 
@@ -36,22 +36,22 @@ Python 3.11.14 uses a stable event heap, sorted price levels, FIFO dictionaries 
 
 One writer owns each exchange; independent benchmarks parallelize by process. Tests cover FIFO, no overfills, quantity/cash conservation, duplicate execution idempotence, self-trades, pending exposure, stale/invalid data and causal markouts. Cancels retain risk until sequenced acknowledgement. Tombstones prevent cancel-before-new resurrection. Report buffering handles reordering; kill switches cancel while accepting in-flight fills. Price gaps can exceed reactive loss limits.
 
-Windows and Linux Docker each pass 82 tests with zero failures/skips, including Hypothesis-generated cases and Streamlit controls. All 260 pre/post-optimization logical hashes match.
+Windows and Linux Docker each pass 121 tests with zero failures/skips, including 360 generated property examples and Streamlit controls. Atomic reports, bounded sequence gaps, uncertain delivery, collateral and optimized-Python invariants have regressions. Correctness fixes change 180/260 prior logical paths; parameters remain frozen.
 
 ## 6. Empirical Benchmarks & Performance Metrics
 
 Five held-out seeds × twelve regimes × three strategies produce 180 runs; four feature removals add 80 ablations. Sessions have 600×100ms observations, initial price 100 currency, capital 100,000, 0.01 tick, maker/taker fees 20/80ppm, and default order/cancel latency 15/25ms.
 
-Mean net PnL: V1 20.1478, V2 −4.0076, V3 1.8826 currency. Mean maximum drawdown: 7.0261, 6.8500, 0.5161 respectively. V3−V1 paired PnL is −18.2652, descriptive 95% interval [−23.5311,−12.9992]. Terminal inventory is midpoint-marked, not liquidated. Session Sharpe is not annualized.
+Mean net PnL: V1 20.1478, V2 6.0112, V3 4.1697 currency. Mean maximum drawdown: 7.0890, 7.0597, 0.4528 respectively. V3−V1 paired PnL is −15.9781, descriptive 95% interval [−21.6953,−10.2609]. Terminal inventory is midpoint-marked, not liquidated. Session Sharpe is not annualized.
 
-On Windows with 16 logical CPUs/~16GB RAM, V3's 1,200-step run takes 0.775s; decision mean/P50/P95/P99 are 75.1/66.8/126.3/188.6µs. Matching-only throughput is 284,438 order operations/s. Final clean-environment bootstrap/sample takes 95.609s with cached downloads; cached Docker build/sample takes 19.807s. Cold network downloads are not time-bounded.
+On Windows with 16 logical CPUs/~16GB RAM, V3's 1,200-step run takes 2.331s; decision mean/P50/P95/P99 are 104.0/66.5/265.3/318.3µs. Matching-only throughput is 281,258 order operations/s. Final clean-environment bootstrap/sample takes 91.689s with cached downloads; cached Docker build/sample takes 20.334s. Cold network downloads are not time-bounded.
 
 ## 7. Trade-Off Analysis & Scalability Limits
 
-At 10× steps, simulation takes 6.541s. cProfile identifies ledger/gateway and rational arithmetic costs. New/removing price levels cost O(L); ID, execution and audit retention grow with session events. Future remedies include acknowledged-watermark pruning and balanced price trees. No real-market calibration, persistent recovery, official tournament adapter or ML/RL performance claim is supplied.
+At 10× steps, simulation takes 21.667s. cProfile identifies ledger/gateway and rational arithmetic costs. New/removing price levels cost O(L); ID, execution and audit retention grow with session events. Future remedies include acknowledged-watermark pruning and balanced price trees. No real-market calibration, persistent recovery, official tournament adapter or ML/RL performance claim is supplied.
 
 ## 8. AI Assistance Audit Log (Mandatory)
 
-OpenAI Codex (GPT-6 family; exact deployment ID unavailable) generated code, tests and documentation. Tests exposed missing inbound validation for NaN/infinite prices, negative depth and future timestamps; centralized validation fixed all four failures. A profiling optimization later skipped trades across empty-book intervals; consumer-watermark correction restored all 260 hashes. Both defects and regression tests are documented. Human review remains pending.
+OpenAI Codex (GPT-6 family; exact deployment ID unavailable) generated code, tests and documentation. Tests exposed missing inbound validation for NaN/infinite prices, negative depth and future timestamps; centralized validation fixed all four failures. A profiling optimization later skipped trades across empty-book intervals; consumer-watermark correction restored all 260 hashes. A deeper backend audit exposed 25 failing cases; report atomicity, fee/collar collateral, data validation and final spread constraints were corrected. Captured failures and rerun results are documented. Human review remains pending.
 
 **Submission gates:** Candidate/repository metadata, official API and dated cutoff remain unverified. PDF states Sunday 17:00 IST; December 6, 2026 is provisional. The header identifies a solution-version ancestor; the exact frozen SHA is emitted separately after the final commit to avoid self-reference. This template discrepancy requires human review. No remote push performed.

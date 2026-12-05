@@ -9,7 +9,7 @@ Progress is evidence-based; a checkbox means executed and verified, not merely w
 - [x] Phase 4 — property tests, 180 main + 80 ablation benchmark runs, offline plots, 1x/10x profiling. A profiling optimization initially changed 120 hashes; corrected consumer cursor passes all 260 original hashes. See audit and parity report. No held-out strategy tuning.
 - [x] Phase 5 — optional intelligence decision: exclude ML/RL; no unmeasured learning benefit claimed. Rationale in design_decisions.md.
 - [x] Phase 6 — optional terminal and real replay/export. Streamlit AppTest executes controls without exceptions.
-- [x] Phase 7 — final docs, hash locks, digest-pinned Docker/CI, clean environment and authentic audit. Windows and Linux Docker each pass 82 tests; final fresh-environment bootstrap/sample 95.609s with package cache; cached Docker rebuild/sample 19.807s. Final local freeze manifest is emitted after the documentation commit. External submission gates remain explicitly open.
+- [x] Phase 7 — final docs, hash locks, digest-pinned Docker/CI, clean environment and authentic audit. Windows and Linux Docker each pass 121 tests; final fresh-environment bootstrap/sample 91.689s with package cache. Docker timing is recorded in verification.json. Final local freeze manifest is emitted after the documentation commit. External submission gates remain explicitly open.
 
 ## External dependencies / submission gates
 
@@ -24,3 +24,5 @@ Progress is evidence-based; a checkbox means executed and verified, not merely w
 2026-12-03: workspace empty; no existing project overwritten. Official PDF subsequently supplied and inspected. Primary research verified for Avellaneda–Stoikov, Cont–Kukanov–Stoikov, Glosten–Milgrom and ABIDES. Beginning core implementation with invariant safety prioritized.
 
 2026-12-04: all phases implemented and available checks executed. 180 strategy runs + 80 ablations exported; all 260 logical hashes match after the documented optimization correction. Desktop dashboard visually inspected; automated dashboard controls pass on both platforms. ML/RL excluded without fabricated training metrics. Candidate metadata, official API, exact deadline date, remote publication and coordinator submission remain external gates, not completed requirements.
+
+2026-12-05: backend audit complete. 25 initial regression failures fixed; atomic report handling, bounded gaps, conservative collateral/fees, immediate risk checks, command idempotence, feed validation and total-spread bounds verified. All 260 sessions rerun without parameter tuning; 180 logical paths change, 80 remain identical. Current source fingerprints match Windows/Linux tests and measured artifacts. VS Code setup instructions added to README.

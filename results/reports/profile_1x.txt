@@ -1,43 +1,43 @@
-         3002156 function calls (3001791 primitive calls) in 2.494 seconds
+         14593815 function calls (14591988 primitive calls) in 7.797 seconds
 
    Ordered by: cumulative time
-   List reduced from 348 to 35 due to restriction <35>
+   List reduced from 488 to 35 due to restriction <35>
 
    ncalls  tottime  percall  cumtime  percall filename:lineno(function)
-        1    0.062    0.062    2.566    2.566 runner.py:27(run_simulation)
-     7038    0.037    0.000    0.784    0.000 gateway.py:64(observe)
-     7766    0.035    0.000    0.690    0.000 ledger.py:66(mark)
-   115913    0.101    0.000    0.641    0.000 fractions.py:357(forward)
-     1201    0.040    0.000    0.622    0.001 events.py:19(run)
-     1201    0.022    0.000    0.610    0.001 runner.py:53(replenish)
-     5402    0.026    0.000    0.417    0.000 gateway.py:92(place)
-    13709    0.042    0.000    0.370    0.000 ledger.py:60(equity)
-     5402    0.071    0.000    0.348    0.000 gateway.py:104(_check)
-    16779    0.073    0.000    0.327    0.000 gateway.py:35(receive)
-   186935    0.246    0.000    0.319    0.000 fractions.py:62(__new__)
-    61244    0.140    0.000    0.262    0.000 fractions.py:468(_sub)
-    56038    0.140    0.000    0.261    0.000 fractions.py:484(_mul)
-     7272    0.057    0.000    0.244    0.000 ledger.py:27(apply)
-    36069    0.032    0.000    0.242    0.000 fractions.py:369(reverse)
-     4750    0.052    0.000    0.235    0.000 engine.py:73(_accept)
-     8967    0.020    0.000    0.209    0.000 ledger.py:63(unrealized)
-   270585    0.077    0.000    0.150    0.000 {built-in method builtins.isinstance}
-    28748    0.078    0.000    0.142    0.000 fractions.py:452(_add)
-     1200    0.001    0.000    0.120    0.000 simulated.py:11(observe)
-    38035    0.051    0.000    0.107    0.000 fractions.py:699(_richcmp)
-     1200    0.032    0.000    0.097    0.000 features.py:70(update)
-    78698    0.029    0.000    0.093    0.000 {built-in method builtins.max}
-    16779    0.049    0.000    0.090    0.000 engine.py:55(_report)
-    30532    0.031    0.000    0.083    0.000 {built-in method builtins.sum}
-     1200    0.011    0.000    0.075    0.000 simulated.py:17(quotes)
-   106642    0.042    0.000    0.073    0.000 <frozen abc>:117(__instancecheck__)
-     4750    0.040    0.000    0.071    0.000 book.py:46(submit)
-     1200    0.011    0.000    0.066    0.000 strategies.py:88(decide)
-    15532    0.010    0.000    0.063    0.000 fractions.py:725(__gt__)
-     1200    0.055    0.000    0.061    0.000 scenarios.py:30(advance)
-     1200    0.010    0.000    0.059    0.000 engine.py:101(snapshot)
-     2401    0.010    0.000    0.051    0.000 functools.py:981(__get__)
-    15090    0.017    0.000    0.047    0.000 {built-in method builtins.any}
-   228274    0.040    0.000    0.040    0.000 fractions.py:257(numerator)
+        1    0.056    0.056    7.855    7.855 runner.py:29(run_simulation)
+    28744    0.220    0.000    5.447    0.000 gateway.py:146(_enforce_limits)
+     1201    0.040    0.000    4.049    0.003 events.py:19(run)
+    16778    0.102    0.000    3.785    0.000 gateway.py:44(receive)
+    33643    0.097    0.000    2.659    0.000 gateway.py:186(_free_capital)
+   596818    0.371    0.000    2.424    0.000 fractions.py:357(forward)
+    29945    0.107    0.000    1.995    0.000 ledger.py:68(mark)
+     5401    0.029    0.000    1.718    0.000 gateway.py:192(place)
+   116758    0.083    0.000    1.663    0.000 {built-in method builtins.sum}
+   333091    0.202    0.000    1.552    0.000 fractions.py:369(reverse)
+    58310    0.194    0.000    1.536    0.000 gateway.py:178(_collateral)
+    87052    0.040    0.000    1.403    0.000 gateway.py:189(<genexpr>)
+   422268    0.747    0.000    1.379    0.000 fractions.py:484(_mul)
+  1097858    0.988    0.000    1.252    0.000 fractions.py:62(__new__)
+     7038    0.023    0.000    1.225    0.000 gateway.py:130(observe)
+    64788    0.134    0.000    1.223    0.000 ledger.py:62(equity)
+     1201    0.017    0.000    1.193    0.001 runner.py:56(replenish)
+   313579    0.562    0.000    1.026    0.000 fractions.py:468(_sub)
+  1504367    0.370    0.000    0.738    0.000 {built-in method builtins.isinstance}
+     5401    0.044    0.000    0.651    0.000 gateway.py:213(_check)
+   176342    0.343    0.000    0.617    0.000 fractions.py:452(_add)
+   308112    0.277    0.000    0.596    0.000 fractions.py:699(_richcmp)
+   287358    0.106    0.000    0.545    0.000 {built-in method builtins.max}
+    31146    0.051    0.000    0.542    0.000 ledger.py:65(unrealized)
+   767084    0.214    0.000    0.367    0.000 <frozen abc>:117(__instancecheck__)
+   140037    0.069    0.000    0.367    0.000 fractions.py:725(__gt__)
+    16778    0.050    0.000    0.302    0.000 gateway.py:86(_apply_report)
+   110591    0.050    0.000    0.246    0.000 fractions.py:721(__lt__)
+     4749    0.041    0.000    0.206    0.000 engine.py:90(_accept)
+     1200    0.008    0.000    0.200    0.000 simulated.py:17(quotes)
+     7272    0.044    0.000    0.200    0.000 ledger.py:29(apply)
+        1    0.000    0.000    0.192    0.192 provenance.py:7(source_sha256)
+       20    0.000    0.000    0.184    0.009 pathlib.py:1053(read_text)
+       20    0.000    0.000    0.180    0.009 pathlib.py:1036(open)
+       20    0.177    0.009    0.180    0.009 {built-in method io.open}
 
 

@@ -1,0 +1,161 @@
+FFFFFFFFFFFFFFFFFFFFFFFFF                                                [100%]
+================================== FAILURES ===================================
+_____ test_bad_fill_does_not_commit_or_advance_and_latches_kill[change0] ______
+tests\integration\test_backend_hardening.py:38: in test_bad_fill_does_not_commit_or_advance_and_latches_kill
+    with pytest.raises(ValueError):
+E   Failed: DID NOT RAISE <class 'ValueError'>
+_____ test_bad_fill_does_not_commit_or_advance_and_latches_kill[change1] ______
+tests\integration\test_backend_hardening.py:40: in test_bad_fill_does_not_commit_or_advance_and_latches_kill
+    assert g._next_report == 2
+E   assert 3 == 2
+E    +  where 3 = <quantshield.risk.gateway.RiskGateway object at 0x0000015B6022B450>._next_report
+_____ test_bad_fill_does_not_commit_or_advance_and_latches_kill[change2] ______
+tests\integration\test_backend_hardening.py:40: in test_bad_fill_does_not_commit_or_advance_and_latches_kill
+    assert g._next_report == 2
+E   assert 3 == 2
+E    +  where 3 = <quantshield.risk.gateway.RiskGateway object at 0x0000015B601E0350>._next_report
+_____ test_bad_fill_does_not_commit_or_advance_and_latches_kill[change3] ______
+tests\integration\test_backend_hardening.py:38: in test_bad_fill_does_not_commit_or_advance_and_latches_kill
+    with pytest.raises(ValueError):
+E   Failed: DID NOT RAISE <class 'ValueError'>
+_____ test_bad_fill_does_not_commit_or_advance_and_latches_kill[change4] ______
+tests\integration\test_backend_hardening.py:38: in test_bad_fill_does_not_commit_or_advance_and_latches_kill
+    with pytest.raises(ValueError):
+E   Failed: DID NOT RAISE <class 'ValueError'>
+_____ test_bad_fill_does_not_commit_or_advance_and_latches_kill[change5] ______
+tests\integration\test_backend_hardening.py:38: in test_bad_fill_does_not_commit_or_advance_and_latches_kill
+    with pytest.raises(ValueError):
+E   Failed: DID NOT RAISE <class 'ValueError'>
+_____ test_bad_fill_does_not_commit_or_advance_and_latches_kill[change6] ______
+tests\integration\test_backend_hardening.py:38: in test_bad_fill_does_not_commit_or_advance_and_latches_kill
+    with pytest.raises(ValueError):
+E   Failed: DID NOT RAISE <class 'ValueError'>
+____________ test_conflicting_old_sequence_is_not_silently_ignored ____________
+tests\integration\test_backend_hardening.py:49: in test_conflicting_old_sequence_is_not_silently_ignored
+    with pytest.raises(ValueError):
+E   Failed: DID NOT RAISE <class 'ValueError'>
+____________ test_duplicate_execution_after_terminal_is_idempotent ____________
+tests\integration\test_backend_hardening.py:60: in test_duplicate_execution_after_terminal_is_idempotent
+    g.receive(Report(4, oid, 'fill', f))
+src\quantshield\risk\gateway.py:47: in receive
+    raise RuntimeError("fill for unreserved order")
+E   RuntimeError: fill for unreserved order
+___________________ test_terminal_cannot_smuggle_execution ____________________
+tests\integration\test_backend_hardening.py:67: in test_terminal_cannot_smuggle_execution
+    with pytest.raises(ValueError):
+E   Failed: DID NOT RAISE <class 'ValueError'>
+______________ test_fill_loss_triggers_risk_before_next_snapshot ______________
+tests\integration\test_backend_hardening.py:78: in test_fill_loss_triggers_risk_before_next_snapshot
+    assert g.killed and g.kill_reason == 'loss'
+E   assert (False)
+E    +  where False = <quantshield.risk.gateway.RiskGateway object at 0x0000015B5FF39710>.killed
+________________ test_pending_fees_reserved_across_all_orders _________________
+tests\integration\test_backend_hardening.py:87: in test_pending_fees_reserved_across_all_orders
+    assert g.place(Quote(Side.BUY, 101, 1)) is None
+E   AssertionError: assert 'a:2' is None
+E    +  where 'a:2' = place(Quote(side=<Side.BUY: 1>, price=101, quantity=1))
+E    +    where place = <quantshield.risk.gateway.RiskGateway object at 0x0000015B5FDF5F50>.place
+E    +    and   Quote(side=<Side.BUY: 1>, price=101, quantity=1) = Quote(<Side.BUY: 1>, 101, 1)
+E    +      where <Side.BUY: 1> = Side.BUY
+______________ test_fee_reserve_covers_rounding_of_partial_fills ______________
+tests\integration\test_backend_hardening.py:94: in test_fee_reserve_covers_rounding_of_partial_fills
+    assert g.place(Quote(Side.BUY, 1, 4)) is None  # conservative per-lot ceiling
+E   AssertionError: assert 'a:1' is None
+E    +  where 'a:1' = place(Quote(side=<Side.BUY: 1>, price=1, quantity=4))
+E    +    where place = <quantshield.risk.gateway.RiskGateway object at 0x0000015B5FE64750>.place
+E    +    and   Quote(side=<Side.BUY: 1>, price=1, quantity=4) = Quote(<Side.BUY: 1>, 1, 4)
+E    +      where <Side.BUY: 1> = Side.BUY
+_______________ test_pending_exposure_rechecked_when_price_gaps _______________
+tests\integration\test_backend_hardening.py:102: in test_pending_exposure_rechecked_when_price_gaps
+    assert g.killed and g.pending[oid].cancelling
+E   assert (False)
+E    +  where False = <quantshield.risk.gateway.RiskGateway object at 0x0000015B5FE4B890>.killed
+________ test_duplicate_new_command_does_not_release_live_reservation _________
+tests\integration\test_backend_hardening.py:115: in test_duplicate_new_command_does_not_release_live_reservation
+    assert [r.kind for r in reports] == ['accepted']
+E   AssertionError: assert ['accepted', 'terminal'] == ['accepted']
+E     
+E     Left contains one more item: 'terminal'
+E     Use -v to get more diff
+________________ test_older_observation_cannot_restore_trading ________________
+tests\integration\test_backend_hardening.py:125: in test_older_observation_cannot_restore_trading
+    assert g.place(Quote(Side.BUY, 99, 1)) is None
+E   AssertionError: assert 'a:1' is None
+E    +  where 'a:1' = place(Quote(side=<Side.BUY: 1>, price=99, quantity=1))
+E    +    where place = <quantshield.risk.gateway.RiskGateway object at 0x0000015B5FF22950>.place
+E    +    and   Quote(side=<Side.BUY: 1>, price=99, quantity=1) = Quote(<Side.BUY: 1>, 99, 1)
+E    +      where <Side.BUY: 1> = Side.BUY
+___________ test_nonmonotonic_feature_input_does_not_change_windows ___________
+tests\integration\test_backend_hardening.py:131: in test_nonmonotonic_feature_input_does_not_change_windows
+    assert not f.update(Snapshot(50, 50, ((99, 10),), ((101, 10),)), [], 0, 40).valid
+E   assert not True
+E    +  where True = Features(valid=True, mid=100.0, microprice=100.0, spread=2, imbalance=0.0, ofi=0.0, sigma=0.0, aggressive_buy=0, aggre...h=20, withdrawal=0.0, cancellation_rate=0.0, momentum=0.0, bid_markout=0.0, ask_markout=0.0, inventory_utilization=0.0).valid
+E    +    where Features(valid=True, mid=100.0, microprice=100.0, spread=2, imbalance=0.0, ofi=0.0, sigma=0.0, aggressive_buy=0, aggre...h=20, withdrawal=0.0, cancellation_rate=0.0, momentum=0.0, bid_markout=0.0, ask_markout=0.0, inventory_utilization=0.0) = update(Snapshot(time_ms=50, data_time_ms=50, bids=((99, 10),), asks=((101, 10),), trades=(), cancellations=0), [], 0, 40)
+E    +      where update = <quantshield.analytics.features.FeatureEngine object at 0x0000015B5FFB83D0>.update
+E    +      and   Snapshot(time_ms=50, data_time_ms=50, bids=((99, 10),), asks=((101, 10),), trades=(), cancellations=0) = Snapshot(50, 50, ((99, 10),), ((101, 10),))
+_________ test_trade_sequence_gap_is_detected_instead_of_partial_flow _________
+tests\integration\test_backend_hardening.py:138: in test_trade_sequence_gap_is_detected_instead_of_partial_flow
+    assert not f.update(market, [], 0, 40).valid
+E   assert not True
+E    +  where True = Features(valid=True, mid=100.0, microprice=100.0, spread=2, imbalance=0.0, ofi=0.0, sigma=0.0, aggressive_buy=1, aggre...h=20, withdrawal=0.0, cancellation_rate=0.0, momentum=0.0, bid_markout=0.0, ask_markout=0.0, inventory_utilization=0.0).valid
+E    +    where Features(valid=True, mid=100.0, microprice=100.0, spread=2, imbalance=0.0, ofi=0.0, sigma=0.0, aggressive_buy=1, aggre...h=20, withdrawal=0.0, cancellation_rate=0.0, momentum=0.0, bid_markout=0.0, ask_markout=0.0, inventory_utilization=0.0) = update(Snapshot(time_ms=100, data_time_ms=100, bids=((99, 10),), asks=((101, 10),), trades=(Trade(sequence=2, time_ms=100, price=100, quantity=1, aggressor=<Side.BUY: 1>),), cancellations=0), [], 0, 40)
+E    +      where update = <quantshield.analytics.features.FeatureEngine object at 0x0000015B601EDAD0>.update
+__________ test_rounded_passive_quotes_obey_total_spread_limit[-40] ___________
+tests\integration\test_backend_hardening.py:148: in test_rounded_passive_quotes_obey_total_spread_limit
+    assert 2 <= q[1].price - q[0].price <= 20
+E   assert (130 - 100) <= 20
+E    +  where 130 = Quote(side=<Side.SELL: -1>, price=130, quantity=4).price
+E    +  and   100 = Quote(side=<Side.BUY: 1>, price=100, quantity=4).price
+___________ test_rounded_passive_quotes_obey_total_spread_limit[40] ___________
+tests\integration\test_backend_hardening.py:148: in test_rounded_passive_quotes_obey_total_spread_limit
+    assert 2 <= q[1].price - q[0].price <= 20
+E   assert (100 - 70) <= 20
+E    +  where 100 = Quote(side=<Side.SELL: -1>, price=100, quantity=4).price
+E    +  and   70 = Quote(side=<Side.BUY: 1>, price=70, quantity=4).price
+______________ test_invalid_config_rejected_at_boundary[change0] ______________
+tests\integration\test_backend_hardening.py:155: in test_invalid_config_rejected_at_boundary
+    with pytest.raises(ValueError):
+E   Failed: DID NOT RAISE <class 'ValueError'>
+______________ test_invalid_config_rejected_at_boundary[change1] ______________
+tests\integration\test_backend_hardening.py:155: in test_invalid_config_rejected_at_boundary
+    with pytest.raises(ValueError):
+E   Failed: DID NOT RAISE <class 'ValueError'>
+______________ test_invalid_config_rejected_at_boundary[change2] ______________
+tests\integration\test_backend_hardening.py:155: in test_invalid_config_rejected_at_boundary
+    with pytest.raises(ValueError):
+E   Failed: DID NOT RAISE <class 'ValueError'>
+______________ test_invalid_config_rejected_at_boundary[change3] ______________
+tests\integration\test_backend_hardening.py:155: in test_invalid_config_rejected_at_boundary
+    with pytest.raises(ValueError):
+E   Failed: DID NOT RAISE <class 'ValueError'>
+______________ test_invalid_config_rejected_at_boundary[change4] ______________
+tests\integration\test_backend_hardening.py:155: in test_invalid_config_rejected_at_boundary
+    with pytest.raises(ValueError):
+E   Failed: DID NOT RAISE <class 'ValueError'>
+=========================== short test summary info ===========================
+FAILED tests/integration/test_backend_hardening.py::test_bad_fill_does_not_commit_or_advance_and_latches_kill[change0]
+FAILED tests/integration/test_backend_hardening.py::test_bad_fill_does_not_commit_or_advance_and_latches_kill[change1]
+FAILED tests/integration/test_backend_hardening.py::test_bad_fill_does_not_commit_or_advance_and_latches_kill[change2]
+FAILED tests/integration/test_backend_hardening.py::test_bad_fill_does_not_commit_or_advance_and_latches_kill[change3]
+FAILED tests/integration/test_backend_hardening.py::test_bad_fill_does_not_commit_or_advance_and_latches_kill[change4]
+FAILED tests/integration/test_backend_hardening.py::test_bad_fill_does_not_commit_or_advance_and_latches_kill[change5]
+FAILED tests/integration/test_backend_hardening.py::test_bad_fill_does_not_commit_or_advance_and_latches_kill[change6]
+FAILED tests/integration/test_backend_hardening.py::test_conflicting_old_sequence_is_not_silently_ignored
+FAILED tests/integration/test_backend_hardening.py::test_duplicate_execution_after_terminal_is_idempotent
+FAILED tests/integration/test_backend_hardening.py::test_terminal_cannot_smuggle_execution
+FAILED tests/integration/test_backend_hardening.py::test_fill_loss_triggers_risk_before_next_snapshot
+FAILED tests/integration/test_backend_hardening.py::test_pending_fees_reserved_across_all_orders
+FAILED tests/integration/test_backend_hardening.py::test_fee_reserve_covers_rounding_of_partial_fills
+FAILED tests/integration/test_backend_hardening.py::test_pending_exposure_rechecked_when_price_gaps
+FAILED tests/integration/test_backend_hardening.py::test_duplicate_new_command_does_not_release_live_reservation
+FAILED tests/integration/test_backend_hardening.py::test_older_observation_cannot_restore_trading
+FAILED tests/integration/test_backend_hardening.py::test_nonmonotonic_feature_input_does_not_change_windows
+FAILED tests/integration/test_backend_hardening.py::test_trade_sequence_gap_is_detected_instead_of_partial_flow
+FAILED tests/integration/test_backend_hardening.py::test_rounded_passive_quotes_obey_total_spread_limit[-40]
+FAILED tests/integration/test_backend_hardening.py::test_rounded_passive_quotes_obey_total_spread_limit[40]
+FAILED tests/integration/test_backend_hardening.py::test_invalid_config_rejected_at_boundary[change0]
+FAILED tests/integration/test_backend_hardening.py::test_invalid_config_rejected_at_boundary[change1]
+FAILED tests/integration/test_backend_hardening.py::test_invalid_config_rejected_at_boundary[change2]
+FAILED tests/integration/test_backend_hardening.py::test_invalid_config_rejected_at_boundary[change3]
+FAILED tests/integration/test_backend_hardening.py::test_invalid_config_rejected_at_boundary[change4]
+25 failed in 1.14s

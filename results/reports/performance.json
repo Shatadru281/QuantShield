@@ -1,4 +1,5 @@
 {
+  "source_sha256": "b3282ece36da491344812fc4a58f7701d459a00f4de88c0f35f96db52584e376",
   "python": "3.11.14",
   "platform": "Windows-10-10.0.26300-SP0",
   "logical_cpus": 16,
@@ -7,47 +8,47 @@
     {
       "multiplier": 1,
       "steps": 1200,
-      "profiled_elapsed_s": 2.5377532000129577,
-      "elapsed_s": 0.7746352000103798,
-      "events": 22309,
-      "simulation_events_per_second": 28799.36258990176,
-      "decision_mean_us": 75.11325,
-      "decision_p50_us": 66.75,
-      "decision_p95_us": 126.24999999999996,
-      "decision_p99_us": 188.617
+      "profiled_elapsed_s": 7.828965700000481,
+      "elapsed_s": 2.331034199998612,
+      "events": 22307,
+      "simulation_events_per_second": 9569.572166728949,
+      "decision_mean_us": 104.00641666666668,
+      "decision_p50_us": 66.45,
+      "decision_p95_us": 265.315,
+      "decision_p99_us": 318.307
     },
     {
       "multiplier": 10,
       "steps": 12000,
-      "profiled_elapsed_s": 20.642209800018463,
-      "elapsed_s": 6.541150700009894,
-      "events": 152673,
-      "simulation_events_per_second": 23340.3887178091,
-      "decision_mean_us": 57.48555833333333,
-      "decision_p50_us": 57.7,
-      "decision_p95_us": 133.4,
-      "decision_p99_us": 190.10800000000017
+      "profiled_elapsed_s": 67.67040820000148,
+      "elapsed_s": 21.6667723999999,
+      "events": 159775,
+      "simulation_events_per_second": 7374.194783160261,
+      "decision_mean_us": 91.55799166666665,
+      "decision_p50_us": 60.2,
+      "decision_p95_us": 287.3,
+      "decision_p99_us": 395.3310000000007
     }
   ],
   "matching": [
     {
       "pairs": 10000,
       "order_operations": 20000,
-      "elapsed_s": 0.06824110000161454,
-      "orders_per_second": 293078.51133007545,
-      "fills_per_second": 146539.25566503772,
+      "elapsed_s": 0.07836739999947895,
+      "orders_per_second": 255208.16053783815,
+      "fills_per_second": 127604.08026891908,
       "scope": "OrderBook insert/match only; excludes gateway, network and accounting"
     },
     {
       "pairs": 100000,
       "order_operations": 200000,
-      "elapsed_s": 0.7031415000092238,
-      "orders_per_second": 284437.76963438565,
-      "fills_per_second": 142218.88481719283,
+      "elapsed_s": 0.7110914999993838,
+      "orders_per_second": 281257.7565618114,
+      "fills_per_second": 140628.8782809057,
       "scope": "OrderBook insert/match only; excludes gateway, network and accounting"
     }
   ],
-  "python_traced_peak_bytes_1x": 13326887,
-  "process_rss_after_profiling_bytes": 205766656,
+  "python_traced_peak_bytes_1x": 16432438,
+  "process_rss_after_profiling_bytes": 216956928,
   "memory_note": "Tracemalloc peak is Python allocations in a separate 1x run; RSS includes interpreter/native libraries and retained allocator pages."
 }

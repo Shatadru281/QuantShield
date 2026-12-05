@@ -15,13 +15,13 @@ Source SHA256: `7D96CB768D37494F426BCA90899476ADD0C318B155C93FAD4FD783B0722D4CE8
 | O05 | 2 | README, SUBMISSION, Dockerfile or pinned lockfile, src, tests | Repository root | Present |
 | O06 | 2 | One command builds and runs sample in <180 seconds | scripts/run.py; verification.json | Measured locally; first observed install 174.401s; final clean/warm checks recorded separately; network-speed dependent |
 | O07 | 2 | Pin all dependencies; reproducible container initialization | core/full hash locks; digest-pinned Docker; CI | Windows clean environment and Linux container exercised |
-| O08 | 2 | Automated invariant verification | Pytest + 240 generated property cases | Passed; final platform counts in verification.json |
+| O08 | 2 | Automated invariant verification | Pytest + 360 generated property cases | Passed; source-matched platform counts in verification.json |
 | O09 | 2 | Dynamic/adversarial generalization, unseen inputs and stress | 12 regimes; 5 held-out seeds; 80 ablations | Executed; does not guarantee unknown tournament success |
 | O10 | 3 | Exact 8-section SUBMISSION schema, <=800 words | SUBMISSION.md; scripts/check_submission.py | Structure checked; identity/URL and literal final-SHA metadata require human review |
 | O11 | 3 | Formulation, structures, runtime, invariants, concurrency, edge cases | docs/architecture.md, mathematical_foundations.md + tests | Implemented/documented |
 | O12 | 3 | Actual empirical metrics and environment assumptions | results/reports; benchmark JSON/CSV | Measured and exported |
 | O13 | 3 | Identify 10x bottlenecks and remediation | profile_10x.txt; design_decisions.md | Executed; ledger/gateway/Fraction costs identified |
-| O14 | 3 | Authentic AI tools and at least one actual diagnosed/fixed AI defect | docs/ai_assistance_log.md | Two genuine defects; regression tests and 260-run parity |
+| O14 | 3 | Authentic AI tools and at least one actual diagnosed/fixed AI defect | docs/ai_assistance_log.md | Genuine validation/cursor defects plus backend audit with 25 initial failures; expanded regression suite |
 | O15 | 4 | Correctness 35%; engineering 25%; quantitative/performance 20%; defense 20% | Tests, reproducibility, measurements, 60-question guide | Engineering evidence supplied; candidate defense remains human responsibility |
 
 The PDF includes inconsistent illustrative problem numbers (4, 7, 10) and a mismatched example title; these examples are not reinterpreted as additional problems. The literal directory example `yubi-challenge-/` is preserved in this note; the project directory is QuantShield with the mandated root files. Confirm naming with coordinator if enforced.
@@ -37,7 +37,7 @@ The PDF includes inconsistent illustrative problem numbers (4, 7, 10) and a mism
 | U05 | V1 fixed and V2 Avellaneda–Stoikov | Pure strategy interfaces; independent numerical reference tests |
 | U06 | Causal rolling features / latent separation | Immutable public snapshots, rolling windows, matured markouts only |
 | U07 | Directional statistical toxicity / adaptive V3 | Bounded score, asymmetric price/size/refresh, hysteresis and fail-safe |
-| U08 | Independent mandatory gateway | Pending reservations, capital/exposure/inventory/order/staleness limits, kill switch, ordered reports |
+| U08 | Independent mandatory gateway | Fee/collar-aware pending collateral; per-action risk checks; atomic validated reports; bounded reordering/timeouts; latched faults; idempotent transport |
 | U09 | Adversaries and all listed regimes | Seeded noise/informed/momentum/reversion/takers/bursts/competing makers; shocks/withdrawal |
 | U10 | Exact cash, inventory, realized/unrealized PnL, fees, drawdown, holding age | Integer cash and rational cost basis; conservation tests |
 | U11 | Comprehensive invariant / edge / race / reproducibility tests | unit, invariants, integration, adversarial, performance |
