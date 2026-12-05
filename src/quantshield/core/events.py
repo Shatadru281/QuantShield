@@ -17,7 +17,7 @@ class EventLoop:
         heapq.heappush(self._queue, (when, self._sequence, callback))
 
     def run(self, until: int | None = None) -> None:
-        if until is not None and until < self.now:
+        if until is not None and (type(until) is not int or until < self.now):
             raise ValueError("clock cannot move backwards")
         while self._queue and (until is None or self._queue[0][0] <= until):
             self.now, _, callback = heapq.heappop(self._queue)

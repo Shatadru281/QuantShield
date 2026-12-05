@@ -1,10 +1,7 @@
 """Privileged market generator. Latent variables never enter agent inputs."""
 from dataclasses import dataclass
 import numpy as np
-from quantshield.core.config import Config
-
-REGIMES = ("normal", "bull", "bear", "sideways", "high_volatility", "low_liquidity",
-           "toxic", "flash_crash", "spread_expansion", "transitions", "extreme_arrivals", "latency_race")
+from quantshield.core.config import Config, REGIMES
 
 
 @dataclass(frozen=True)

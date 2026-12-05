@@ -1,7 +1,10 @@
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 from math import isfinite
 from pathlib import Path
 import yaml
+
+REGIMES = ("normal", "bull", "bear", "sideways", "high_volatility", "low_liquidity",
+           "toxic", "flash_crash", "spread_expansion", "transitions", "extreme_arrivals", "latency_race")
 
 
 @dataclass(frozen=True)
@@ -14,6 +17,8 @@ class RiskConfig:
     max_loss: int = 5_000_000
     min_capital: int = 100_000
     stale_ms: int = 1500
+    report_buffer_limit: int = 512
+    report_timeout_ms: int = 5000
 
 
 @dataclass(frozen=True)
@@ -97,7 +102,31 @@ class Config:
     toxicity_model: ToxicityConfig = field(default_factory=ToxicityConfig)
     participants: ParticipantConfig = field(default_factory=ParticipantConfig)
 
+    def resolved(self) -> "Config":
+        """A named race scenario always exercises delayed, reordered executions.
+
+        Explicitly larger configured delays are retained. Effective settings are
+        serialized with every result, rather than hidden inside benchmark code.
+        """
+        self.validate()
+        if self.regime != 'latency_race':
+            return self
+        return replace(self, execution_latency_ms=max(170, self.execution_latency_ms),
+                       cancel_latency_ms=max(250, self.cancel_latency_ms),
+                       report_jitter_ms=max(80, self.report_jitter_ms), duplicate_reports=True)
+
     def validate(self) -> "Config":
+        if type(self.seed) is not int or self.seed < 0:
+            raise ValueError("seed must be a nonnegative integer")
+        if type(self.duplicate_reports) is not bool:
+            raise ValueError("duplicate_reports must be boolean")
+        for key in ('arrival_rate', 'fundamental_sigma', 'drift'):
+            if type(getattr(self, key)) not in (int, float):
+                raise ValueError(f"invalid numeric {key}")
+        for key, cls in (('risk', RiskConfig), ('quoting', StrategyConfig),
+                         ('toxicity_model', ToxicityConfig), ('participants', ParticipantConfig)):
+            if not isinstance(getattr(self, key), cls):
+                raise ValueError(f"invalid configuration section {key}")
         for key, value in asdict(self).items():
             if isinstance(value, (int, float)) and not isfinite(value):
                 raise ValueError(f"nonfinite {key}")
@@ -112,10 +141,13 @@ class Config:
             if type(value) is not int or value < (0 if key == "min_capital" else 1):
                 raise ValueError(f"invalid risk {key}")
         for key, value in asdict(self.quoting).items():
-            if not isinstance(value, bool) and (not isfinite(value) or value <= 0):
+            if key in ('inventory_management', 'volatility_adaptation', 'toxicity', 'dynamic_size'):
+                if type(value) is not bool:
+                    raise ValueError(f"strategy {key} must be boolean")
+            elif type(value) not in (int, float) or not isfinite(value) or value <= 0:
                 raise ValueError(f"invalid strategy {key}")
         for key, value in asdict(self.toxicity_model).items():
-            if not isfinite(value) or value < 0 or (key.endswith('scale') and value == 0):
+            if type(value) not in (int, float) or not isfinite(value) or value < 0 or (key.endswith('scale') and value == 0):
                 raise ValueError(f"invalid toxicity {key}")
         for key, value in asdict(self.participants).items():
             if key.endswith('multiplier') or key == 'burst_count':
@@ -128,7 +160,9 @@ class Config:
         for key in ("quantity", "refresh_ms", "price_threshold", "window", "markout_ms"):
             if type(getattr(self.quoting, key)) is not int:
                 raise ValueError(f"strategy {key} must be integer")
-        if self.quoting.min_spread > self.quoting.max_spread or self.quoting.suspend_score > 1:
+        from math import ceil, floor
+        if (ceil(self.quoting.min_spread) > floor(self.quoting.max_spread) or
+                self.quoting.suspend_score > 1 or self.initial_price > 10**9):
             raise ValueError("invalid spread/score bounds")
         if self.arrival_rate < 0 or self.fundamental_sigma < 0:
             raise ValueError("negative market parameters")
@@ -136,11 +170,15 @@ class Config:
             raise ValueError("fee must be integer ppm within +/- 10%")
         if self.strategy not in {"fixed", "as", "adaptive"}:
             raise ValueError("unknown strategy")
+        if self.regime not in REGIMES:
+            raise ValueError("unknown regime")
         return self
 
 
 def load_config(path: str | Path) -> Config:
     data = yaml.safe_load(Path(path).read_text(encoding="utf-8")) or {}
+    if not isinstance(data, dict):
+        raise ValueError("configuration must be a mapping")
     data["risk"] = RiskConfig(**data.get("risk", {}))
     data["quoting"] = StrategyConfig(**data.get("quoting", {}))
     data["toxicity_model"] = ToxicityConfig(**data.get("toxicity_model", {}))

@@ -6,6 +6,30 @@ from quantshield.exchange.book import OrderBook
 
 
 @settings(max_examples=120, deadline=None, derandomize=True)
+@given(st.integers(1, 2000), st.integers(50, 150), st.integers(1, 8), st.booleans(), st.integers(0, 100_000))
+def test_accepted_collateral_covers_worst_price_fragmented_fills(capital, price, qty, buy, ppm):
+    from dataclasses import replace
+    from quantshield.accounting.ledger import fee_units
+    from quantshield.core.config import Config, RiskConfig
+    from quantshield.core.events import EventLoop
+    from quantshield.core.models import Quote, Report, Snapshot
+    from quantshield.exchange.engine import Exchange
+    from quantshield.risk.gateway import RiskGateway
+    c = replace(Config(), capital=capital, tick_value=1, maker_fee_ppm=ppm, taker_fee_ppm=ppm,
+                risk=replace(RiskConfig(), min_capital=0))
+    g = RiskGateway('a', Exchange(EventLoop(), c), c)
+    g.observe(Snapshot(0, 0, ((99, 10),), ((101, 10),)))
+    side = Side.BUY if buy else Side.SELL
+    oid = g.place(Quote(side, price, qty))
+    if oid is None:
+        return
+    g.receive(Report(1, oid, 'accepted'))
+    for i in range(qty):
+        g.receive(Report(i + 2, oid, 'fill', Fill(str(i), oid, side, 1, price, fee_units(price, ppm), 0, True)))
+        assert g.ledger.equity(100) - abs(g.ledger.inventory) * max(100, price) >= 0
+
+
+@settings(max_examples=120, deadline=None, derandomize=True)
 @given(st.lists(st.tuples(st.integers(0, 2), st.integers(95, 105), st.integers(1, 20), st.booleans()), min_size=1, max_size=100))
 def test_random_matching_conserves_and_never_overfills(actions):
     book = OrderBook()

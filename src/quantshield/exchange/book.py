@@ -59,7 +59,8 @@ class OrderBook:
             if maker.order.owner == order.owner:
                 return matches, remaining, "self_cancel"
             size = min(remaining, maker.remaining)
-            assert size > 0
+            if size <= 0:
+                raise RuntimeError('nonpositive match size')
             remaining -= size
             maker.remaining -= size
             matches.append(Match(maker.order, order, size, price))
@@ -84,8 +85,14 @@ class OrderBook:
         return tuple(result)
 
     def assert_invariants(self) -> None:
-        assert all(x.remaining > 0 and x.remaining <= x.order.quantity and x.remaining % self.lot == 0 for x in self.orders.values())
-        assert len(self.orders) == sum(len(level) for levels in self.levels.values() for level in levels.values())
-        assert all(self.prices[s] == sorted(self.levels[s]) for s in Side)
+        if not all(0 < x.remaining <= x.order.quantity and x.remaining % self.lot == 0 for x in self.orders.values()):
+            raise RuntimeError('invalid resting quantity')
+        indexed = {oid: item for levels in self.levels.values() for level in levels.values() for oid, item in level.items()}
+        if (self.orders.keys() != indexed.keys() or any(self.orders[oid] is not item for oid, item in indexed.items()) or
+                len(self.orders) != sum(len(level) for levels in self.levels.values() for level in levels.values())):
+            raise RuntimeError('book order index disagreement')
+        if not all(self.prices[s] == sorted(self.levels[s]) for s in Side):
+            raise RuntimeError('book price index disagreement')
         if self.prices[Side.BUY] and self.prices[Side.SELL]:
-            assert self.prices[Side.BUY][-1] < self.prices[Side.SELL][0]
+            if self.prices[Side.BUY][-1] >= self.prices[Side.SELL][0]:
+                raise RuntimeError('crossed resting book')

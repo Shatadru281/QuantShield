@@ -10,6 +10,8 @@ def fee_units(notional: int, ppm: int) -> int:
 
 class Ledger:
     def __init__(self, capital: int, tick_value: int):
+        if type(capital) is not int or capital <= 0 or type(tick_value) is not int or tick_value <= 0:
+            raise ValueError('capital and tick value must be positive integers')
         self.starting_capital = capital
         self.cash = capital
         self.tick_value = tick_value
@@ -25,13 +27,13 @@ class Ledger:
         self.closed_holding_ms: list[int] = []
 
     def apply(self, fill: Fill) -> bool:
+        fill.validate()
         if fill.execution_id in self.executions:
             if self.executions[fill.execution_id] != fill:
                 raise ValueError("conflicting duplicate execution")
             return False
-        if (any(type(x) is not int for x in (fill.quantity, fill.price, fill.fee, fill.time_ms)) or
-                fill.quantity <= 0 or fill.price <= 0 or fill.time_ms < 0 or not isinstance(fill.side, Side)):
-            raise ValueError("invalid fill")
+        if self.fills and fill.time_ms < self.fills[-1].time_ms:
+            raise ValueError("execution clock moved backwards")
         old = self.inventory
         change = int(fill.side) * fill.quantity
         price = fill.price * self.tick_value
@@ -67,5 +69,6 @@ class Ledger:
         value = self.equity(mid)
         self.peak_equity = max(self.peak_equity, value)
         self.max_drawdown = max(self.max_drawdown, self.peak_equity - value)
-        assert value - self.starting_capital == self.realized + self.unrealized(mid) - self.fees
+        if value - self.starting_capital != self.realized + self.unrealized(mid) - self.fees:
+            raise RuntimeError("accounting identity violated")
         return value

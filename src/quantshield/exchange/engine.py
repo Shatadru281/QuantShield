@@ -15,12 +15,14 @@ class Exchange:
     The strategy receives neither this object nor a capability.
     """
     def __init__(self, loop: EventLoop, config: Config):
+        config.validate()
         self.loop, self.config = loop, config
         self.book = OrderBook(config.lot)
         self._caps: dict[object, str] = {}
         self._receivers: dict[str, Callable[[Report], None]] = {}
         self._seq: dict[str, int] = defaultdict(int)
         self._cancelled: set[tuple[str, str]] = set()
+        self._commands: dict[str, Order] = {}
         self._trade_seq = 0
         self.trades: deque[Trade] = deque(maxlen=4096)
         self.fee_balance = 0
@@ -30,12 +32,18 @@ class Exchange:
         self.submitted = 0
 
     def register_gateway(self, owner: str, receive: Callable[[Report], None]) -> object:
+        if not isinstance(owner, str) or not owner or not callable(receive):
+            raise ValueError("invalid gateway registration")
         if owner in self._receivers:
             raise ValueError("owner already registered")
         token = object()
         self._caps[token] = owner
         self._receivers[owner] = receive
         return token
+
+    @property
+    def now_ms(self) -> int:
+        return self.loop.now
 
     def _owner(self, token: object) -> str:
         if token not in self._caps:
@@ -46,10 +54,19 @@ class Exchange:
         if self._owner(token) != order.owner:
             raise PermissionError("owner mismatch")
         order.validate(self.config.lot)
+        previous = self._commands.get(order.order_id)
+        if previous is not None:
+            if previous != order:
+                raise ValueError("conflicting duplicate command")
+            return
+        self._commands[order.order_id] = order
         self.loop.schedule(self.loop.now + self.config.execution_latency_ms, partial(self._accept, order))
 
     def cancel(self, token: object, order_id: str) -> None:
         owner = self._owner(token)
+        order = self._commands.get(order_id)
+        if order is None or order.owner != owner:
+            raise ValueError("cancel for unknown or foreign order")
         self.loop.schedule(self.loop.now + self.config.cancel_latency_ms, partial(self._cancel, owner, order_id))
 
     def _report(self, owner: str, order_id: str, kind: str, fill: Fill | None = None) -> None:
@@ -75,11 +92,7 @@ class Exchange:
         if (order.owner, order.order_id) in self._cancelled:
             self._report(order.owner, order.order_id, "terminal")
             return
-        try:
-            matches, remaining, status = self.book.submit(order)
-        except ValueError:
-            self._report(order.owner, order.order_id, "terminal")
-            return
+        matches, remaining, status = self.book.submit(order)
         self.last_update = self.loop.now
         self._report(order.owner, order.order_id, "accepted")
         for match in matches:

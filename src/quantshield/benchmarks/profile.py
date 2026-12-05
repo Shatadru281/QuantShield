@@ -12,6 +12,7 @@ from quantshield.core.config import Config
 from quantshield.core.models import Order, Side
 from quantshield.exchange.book import OrderBook
 from quantshield.simulation.runner import run_simulation
+from quantshield.provenance import source_sha256
 
 
 def matching_throughput(pairs: int) -> dict:
@@ -49,7 +50,7 @@ def profile_system(c: Config, destination: Path) -> dict:
     run_simulation(c)
     _, peak = tracemalloc.get_traced_memory()
     tracemalloc.stop()
-    result = {'python': platform.python_version(), 'platform': platform.platform(),
+    result = {'source_sha256': source_sha256(), 'python': platform.python_version(), 'platform': platform.platform(),
               'logical_cpus': psutil.cpu_count(), 'system_ram_bytes': psutil.virtual_memory().total,
               'simulation': runs, 'matching': [matching_throughput(10_000), matching_throughput(100_000)],
               'python_traced_peak_bytes_1x': peak,

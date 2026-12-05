@@ -66,6 +66,7 @@ class FeatureEngine:
         self._fill_count = 0
         self.markouts: list[dict] = []
         self.side_markouts = {s: RollingMoments(window) for s in Side}
+        self.invalid_reason = ''
 
     def update(self, market: Snapshot, fills: list[Fill], inventory: int, inventory_limit: int) -> Features:
         for fill in fills[self._fill_count:]:
@@ -73,7 +74,21 @@ class FeatureEngine:
         self._fill_count = len(fills)
         mid = market.mid
         if mid is None or not 0 <= market.time_ms - market.data_time_ms <= self.stale_ms:
+            self.invalid_reason = 'invalid_or_stale_market'
             return Features()
+        if self.previous is not None and (market.time_ms < self.previous.time_ms or
+                                          market.data_time_ms < self.previous.data_time_ms):
+            self.invalid_reason = 'reordered_market'
+            return Features()
+        expected = self.last_trade + 1
+        for trade in market.trades:
+            if trade.sequence <= self.last_trade:
+                continue
+            if trade.sequence != expected:
+                self.invalid_reason = 'trade_sequence_gap'
+                return Features()
+            expected += 1
+        self.invalid_reason = ''
         while self._pending and self._pending[0].time_ms + self.markout_ms <= market.time_ms:
             fill = self._pending.popleft()
             value = int(fill.side) * (mid - fill.price)

@@ -1,6 +1,20 @@
 """Local contract; deliberately does not invent the official tournament API."""
 from typing import Protocol
-from quantshield.core.models import PortfolioView, Quote, Snapshot
+from collections.abc import Callable
+from quantshield.core.models import Order, PortfolioView, Quote, Report, Snapshot
+
+
+class ExecutionTransport(Protocol):
+    """Single-writer transport. A send exception means delivery is uncertain.
+
+    Reports use contiguous per-owner sequences. Replays must be byte-equivalent.
+    The service must poll the gateway on its heartbeat, even with no market data.
+    """
+    @property
+    def now_ms(self) -> int: ...
+    def register_gateway(self, owner: str, receive: Callable[[Report], None]) -> object: ...
+    def send(self, token: object, order: Order) -> None: ...
+    def cancel(self, token: object, order_id: str) -> None: ...
 
 
 class ExchangeAdapter(Protocol):

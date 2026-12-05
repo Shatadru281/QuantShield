@@ -11,6 +11,7 @@ from scipy.stats import t
 from quantshield.core.config import Config
 from quantshield.simulation.runner import run_simulation
 from quantshield.simulation.scenarios import REGIMES
+from quantshield.provenance import source_sha256
 
 
 def write_csv(path: Path, records: list[dict]) -> None:
@@ -69,9 +70,7 @@ def benchmark(config: Config, destination: Path, seeds=(1001, 1002, 1003, 1004, 
         for seed in seeds:
             for strategy in ('fixed', 'as', 'adaptive'):
                 c = replace(config, regime=regime, seed=seed, strategy=strategy)
-                if regime == 'latency_race':
-                    c = replace(c, execution_latency_ms=170, cancel_latency_ms=250, report_jitter_ms=80, duplicate_reports=True)
-                jobs.append((c, strategy))
+                jobs.append((c.resolved(), strategy))
     if ablations:
         for feature in ('inventory_management', 'volatility_adaptation', 'toxicity', 'dynamic_size'):
             for regime in ('normal', 'bull', 'toxic', 'flash_crash'):
@@ -79,7 +78,8 @@ def benchmark(config: Config, destination: Path, seeds=(1001, 1002, 1003, 1004, 
                     c = replace(config, regime=regime, seed=seed, strategy='adaptive',
                                 quoting=replace(config.quoting, **{feature: False}))
                     jobs.append((c, 'without_' + feature))
-    manifest = {'config': asdict(config), 'seeds': seeds, 'regimes': REGIMES, 'jobs': len(jobs),
+    manifest = {'source_sha256': source_sha256(), 'config': asdict(config), 'seeds': seeds, 'regimes': REGIMES, 'jobs': len(jobs),
+                'effective_regime_configs': {regime: asdict(replace(config, regime=regime).resolved()) for regime in REGIMES},
                 'python': platform.python_version(), 'platform': platform.platform(),
                 'workers': workers, 'started_utc': datetime.now(timezone.utc).isoformat(),
                 'parameter_policy': 'Parameters fixed before held-out run; no performance tuning on these seeds.'}

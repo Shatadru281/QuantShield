@@ -2,6 +2,7 @@
 from dataclasses import dataclass
 from enum import IntEnum
 from functools import cached_property
+from fractions import Fraction
 
 
 class Side(IntEnum):
@@ -19,8 +20,11 @@ class Order:
     market: bool = False
 
     def validate(self, lot: int = 1) -> None:
-        if not self.order_id or not self.owner or not isinstance(self.side, Side):
+        if (not isinstance(self.order_id, str) or not self.order_id or
+                not isinstance(self.owner, str) or not self.owner or not isinstance(self.side, Side)):
             raise ValueError("invalid order identity/side")
+        if type(lot) is not int or lot <= 0:
+            raise ValueError("invalid lot")
         if type(self.price) is not int or not 0 < self.price <= 10**9:
             raise ValueError("price must be positive integer ticks <= 1e9")
         if type(self.quantity) is not int or self.quantity <= 0 or self.quantity % lot:
@@ -39,6 +43,14 @@ class Fill:
     fee: int
     time_ms: int
     maker: bool
+
+    def validate(self) -> None:
+        if (not isinstance(self.execution_id, str) or not self.execution_id or
+                not isinstance(self.order_id, str) or not self.order_id or
+                not isinstance(self.side, Side) or type(self.maker) is not bool or
+                any(type(x) is not int for x in (self.quantity, self.price, self.fee, self.time_ms)) or
+                self.quantity <= 0 or not 0 < self.price <= 10**9 or self.time_ms < 0):
+            raise ValueError("invalid fill")
 
 
 @dataclass(frozen=True, slots=True)
@@ -77,6 +89,8 @@ class Snapshot:
         if type(self.time_ms) is not int or type(self.data_time_ms) is not int or not 0 <= self.data_time_ms <= self.time_ms:
             return None
         for levels, reverse in ((self.bids, True), (self.asks, False)):
+            if any(len(level) != 2 for level in levels):
+                return None
             if any(type(p) is not int or type(q) is not int or not 0 < p <= 10**9 or q <= 0 for p, q in levels):
                 return None
             prices = [p for p, _ in levels]
@@ -84,6 +98,17 @@ class Snapshot:
                 return None
         if not self.bids or not self.asks or self.bids[0][0] >= self.asks[0][0]:
             return None
+        if type(self.cancellations) is not int or self.cancellations < 0:
+            return None
+        last_sequence, last_time = 0, -1
+        for trade in self.trades:
+            if (not isinstance(trade, Trade) or
+                    any(type(x) is not int for x in (trade.sequence, trade.time_ms, trade.price, trade.quantity)) or
+                    trade.sequence <= last_sequence or not last_time <= trade.time_ms <= self.data_time_ms or
+                    trade.time_ms < 0 or not 0 < trade.price <= 10**9 or trade.quantity <= 0 or
+                    not isinstance(trade.aggressor, Side)):
+                return None
+            last_sequence, last_time = trade.sequence, trade.time_ms
         return (self.bids[0][0] + self.asks[0][0]) / 2
 
 
@@ -98,6 +123,6 @@ class Quote:
 class PortfolioView:
     inventory: int
     cash: int
-    equity: int
+    equity: Fraction | int
     killed: bool
 

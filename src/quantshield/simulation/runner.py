@@ -1,5 +1,6 @@
 from dataclasses import asdict, dataclass, replace
 from fractions import Fraction
+from collections import Counter
 from time import perf_counter, perf_counter_ns
 import hashlib
 import json
@@ -13,6 +14,7 @@ from quantshield.core.models import Quote, Side, Snapshot
 from quantshield.exchange.engine import Exchange
 from quantshield.risk.gateway import RiskGateway
 from quantshield.simulation.scenarios import Scenario
+from quantshield.provenance import source_sha256
 
 
 @dataclass
@@ -25,7 +27,7 @@ class SimulationResult:
 
 
 def run_simulation(config: Config) -> SimulationResult:
-    c = config.validate()
+    c = config.resolved()
     started = perf_counter()
     loop = EventLoop()
     exchange = Exchange(loop, c)
@@ -46,6 +48,7 @@ def run_simulation(config: Config) -> SimulationResult:
     accounts = [main, *providers.values(), *takers.values()]
     scenario = Scenario(c)
     rows, timings = [], []
+    feature_rejections = Counter()
     last_mid = float(c.initial_price)
     prior_mid = last_mid
     last_trade_sequence = 0
@@ -75,6 +78,8 @@ def run_simulation(config: Config) -> SimulationResult:
     replenish(c.initial_price, 6, False)
     for step in range(c.steps):
         loop.run((step + 1) * c.step_ms)
+        for gateway in accounts:
+            gateway.poll()
         pulse = scenario.advance(step)
         market = exchange.snapshot(since_sequence=last_trade_sequence)
         mid = market.mid
@@ -101,6 +106,9 @@ def run_simulation(config: Config) -> SimulationResult:
         feature = features.update(market, main.ledger.fills, main.ledger.inventory, c.risk.max_inventory)
         last_trade_sequence = features.last_trade
         desired = strategy.decide(market, adapter.portfolio(), feature)
+        if not feature.valid:
+            feature_rejections[features.invalid_reason] += 1
+            desired = ()
         adapter.quotes(desired, loop.now, strategy.refresh(feature), c.quoting.price_threshold)
         timings.append((perf_counter_ns() - t0) / 1000)
         equity = main.ledger.mark(last_mid)
@@ -119,14 +127,18 @@ def run_simulation(config: Config) -> SimulationResult:
                      "inventory_utilization": feature.inventory_utilization, "decision_us": timings[-1]})
         exchange.book.assert_invariants()
         low, high = main.worst_inventory()
-        assert -c.risk.max_inventory <= low <= high <= c.risk.max_inventory
+        if not -c.risk.max_inventory <= low <= high <= c.risk.max_inventory:
+            raise RuntimeError('worst-case inventory invariant violated')
     adapter.stop()
     for gateway in accounts[1:]:
         gateway.cancel_all()
     loop.run()
-    assert not exchange.book.orders and all(not g.pending for g in accounts)
-    assert sum(g.ledger.inventory for g in accounts) == 0
-    assert sum(g.ledger.cash for g in accounts) + exchange.fee_balance == sum(g.ledger.starting_capital for g in accounts)
+    if exchange.book.orders or any(g.pending or g._buffer or g.integrity_error for g in accounts):
+        raise RuntimeError('shutdown left orders or unreconciled reports')
+    if sum(g.ledger.inventory for g in accounts) != 0:
+        raise RuntimeError('inventory conservation violated')
+    if sum(g.ledger.cash for g in accounts) + exchange.fee_balance != sum(g.ledger.starting_capital for g in accounts):
+        raise RuntimeError('cash and fee conservation violated')
     terminal = main.ledger.mark(last_mid)
     rows.append({**rows[-1], "time_ms": loop.now, "terminal": True,
                  "bid": None, "ask": None, "inventory": main.ledger.inventory,
@@ -134,12 +146,13 @@ def run_simulation(config: Config) -> SimulationResult:
                  "realized": float(main.ledger.realized), "unrealized": float(main.ledger.unrealized(last_mid)),
                  "fees": main.ledger.fees, "killed": main.killed, "decision_us": 0.0})
     logical = [{k: v for k, v in row.items() if k != "decision_us"} for row in rows]
-    metrics = {"net_pnl": float(terminal - c.capital), "gross_pnl": float(terminal - c.capital + main.ledger.fees),
+    metrics = {"source_sha256": source_sha256(), "net_pnl": float(terminal - c.capital), "gross_pnl": float(terminal - c.capital + main.ledger.fees),
                "fees": main.ledger.fees, "max_drawdown": float(main.ledger.max_drawdown),
                "terminal_inventory": main.ledger.inventory, "terminal_mid": last_mid,
                "terminal_cash": main.ledger.cash, "events": loop.executed,
                "matched_quantity": exchange.matched_quantity, "invariant_violations": 0,
                "risk_rejections": dict(main.rejections), "cancel_requests": main.cancel_requests,
+               "feature_rejections": dict(feature_rejections), "kill_reason": main.kill_reason,
                "submitted_quantity": main.submitted_quantity, "elapsed_s": perf_counter() - started,
                "markouts": features.markouts, "censored_fills": len(main.ledger.fills) - len(features.markouts),
                "mean_closed_holding_ms": sum(main.ledger.closed_holding_ms) / max(1, len(main.ledger.closed_holding_ms)),

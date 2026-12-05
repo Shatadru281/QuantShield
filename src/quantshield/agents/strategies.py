@@ -5,6 +5,17 @@ from quantshield.core.config import StrategyConfig
 from quantshield.core.models import PortfolioView, Quote, Side, Snapshot
 
 
+def bounded_passive_prices(market: Snapshot, bid: int, ask: int, config: StrategyConfig) -> tuple[int, int] | None:
+    """Project the rounded pair onto tick, spread and passive constraints together."""
+    width = max(ceil(config.min_spread), min(floor(config.max_spread), ask - bid))
+    lower = max(1, market.bids[0][0] + 1 - width)
+    upper = min(10**9 - width, market.asks[0][0] - 1)
+    if lower > upper or width < 1:
+        return None
+    projected_bid = max(lower, min(upper, floor((bid + ask - width) / 2)))
+    return projected_bid, projected_bid + width
+
+
 class FixedSpread:
     def __init__(self, config: StrategyConfig, lot: int = 1):
         self.config, self.lot = config, lot
@@ -17,8 +28,9 @@ class FixedSpread:
         if market.mid is None or portfolio.killed:
             return ()
         half = self.config.half_spread
-        return (Quote(Side.BUY, max(1, floor(market.mid - half)), self.config.quantity),
-                Quote(Side.SELL, ceil(market.mid + half), self.config.quantity))
+        pair = bounded_passive_prices(market, floor(market.mid - half), ceil(market.mid + half), self.config)
+        return () if pair is None else (Quote(Side.BUY, pair[0], self.config.quantity),
+                                       Quote(Side.SELL, pair[1], self.config.quantity))
 
     def refresh(self, features=None) -> int:
         return self.config.refresh_ms
@@ -62,6 +74,11 @@ class AvellanedaStoikov(FixedSpread):
 
     def _quotes(self, market: Snapshot, reservation: float, spread: float,
                 toxicity: Toxicity, features: Features) -> tuple[Quote, ...]:
+        bid = floor(reservation - min(self.config.max_spread / 2, spread / 2 * (1 + toxicity.bid)))
+        ask = ceil(reservation + min(self.config.max_spread / 2, spread / 2 * (1 + toxicity.ask)))
+        pair = bounded_passive_prices(market, bid, ask, self.config)
+        if pair is None:
+            return ()
         result = []
         for side, score in ((Side.BUY, toxicity.bid), (Side.SELL, toxicity.ask)):
             if score >= self.config.suspend_score:
@@ -70,12 +87,7 @@ class AvellanedaStoikov(FixedSpread):
             if isinstance(self, Adaptive) and self.config.dynamic_size:
                 inventory_penalty = max(0, int(side) * features.inventory_utilization)
                 size = max(self.lot, int(size * (1 - 0.7 * score) / (1 + features.sigma / 10) * (1 - 0.7 * inventory_penalty)) // self.lot * self.lot)
-            distance = min(self.config.max_spread / 2, spread / 2 * (1 + score))
-            value = reservation - int(side) * distance
-            price = floor(value) if side == Side.BUY else ceil(value)
-            # Passive pricing; matching engine remains authoritative if the book moves.
-            price = min(price, market.asks[0][0] - 1) if side == Side.BUY else max(price, market.bids[0][0] + 1)
-            result.append(Quote(side, max(1, price), size))
+            result.append(Quote(side, pair[0 if side == Side.BUY else 1], size))
         return tuple(result)
 
 
